@@ -3,7 +3,7 @@ import { norm } from '../src/lib/norm.ts'
 import type { Question } from '../src/server/bank/types.ts'
 
 const SUBJECTS = ['暮らし', '地理', 'エンタメ', '歴史', 'スポーツ', 'ことば', '雑学']
-const only = process.argv[2] ? [Number(process.argv[2])] : [1, 2, 3, 4, 5, 6, 7]
+const only = process.argv[2] ? [Number(process.argv[2])] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 let bad = 0
 const err = (m: string) => {
   bad++

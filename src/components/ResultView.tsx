@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { GOAL, PIECES, SITE, STOP_AT, banzuke, dayLabel, groupResultText, inviteText, omikuji, oneIn, routeOf, shareText, standing, stopIndex, untilNext, type GroupView, type MyGroup, type Result, type Today } from '../lib/game'
+import { GOAL, PIECES, SITE, STOP_AT, TAIKAI, banzuke, dateLabel, dayLabel, groupResultText, inviteText, omikuji, oneIn, routeOf, shareText, standing, stopIndex, untilNext, type GroupView, type MyGroup, type Result, type Today } from '../lib/game'
 import { api, finishedDays, markFinished, streakAt, track } from '../lib/client'
 import { Dice } from './Dice'
 import Share, { Kinds, ShareIcon, copyText, lineHref, tagged, useSheet } from './Share'
@@ -19,6 +19,36 @@ function Countdown() {
   const s = Math.floor(ms / 1000)
   const two = (n: number) => String(n).padStart(2, '0')
   return <b className="countdown">{two(Math.floor(s / 3600))}:{two(Math.floor(s / 60) % 60)}:{two(s % 60)}</b>
+}
+
+/**
+ * What waits tomorrow, on the result card itself: the next road, the time left, and the three-day tournament while it
+ * is ahead or on. A player who has just finished has no other reason to come back.
+ */
+function Tomorrow({ day }: { day: number }) {
+  const next = day + 1
+  const road = routeOf(next)
+  const taikai =
+    next < TAIKAI.from ? '元日から「正月三が日すごろく大会」。3日間のマスを組で合計します'
+    : next === TAIKAI.from ? 'あしたから「正月三が日すごろく大会」。3日間のマスを組で合計します'
+    : next <= TAIKAI.to ? `「正月三が日すごろく大会」${next - TAIKAI.from + 1}日目。3日間のマスを組で合計します`
+    : ''
+  return (
+    <div className="tomorrow">
+      <p className="tomorrow-road">
+        <span className="slip-label">あした・{dateLabel(next)}</span>
+        <b>{road.name}</b>
+        <span className="fine">{road.about}</span>
+      </p>
+      <p className="fine">次のお題まで <Countdown /></p>
+      {taikai && (
+        <p className="tomorrow-taikai">
+          <img src="/stickers/kagamimochi.webp" alt="" width="30" height="30" />
+          <span>{taikai}</span>
+        </p>
+      )}
+    </div>
+  )
 }
 
 const linkOf = (id: string) => `${location.origin}/kumi/${id}`
@@ -211,6 +241,7 @@ export function ResultView({ today }: { today: Today }) {
             <Dice key={i} n={d} size={34} />
           ))}
         </div>
+        <Tomorrow day={today.day} />
       </section>
 
       {/* Asking to invite comes before everything else: right after a game is when a player wants someone to beat. */}
@@ -245,7 +276,6 @@ export function ResultView({ today }: { today: Today }) {
             </div>
           )}
         </div>
-        <p className="fine next">次のお題まで <Countdown /></p>
       </section>
 
       <section className="card">

@@ -197,6 +197,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .total b { font-size: 72px; line-height: 1; color: var(--shu); margin-right: 4px; text-shadow: 0 4px 0 #f3c9b6; }
 .reached { font-weight: 900; font-size: 18px; color: var(--ai); }
 .result-dice { display: flex; gap: 5px; }
+.tomorrow { width: 100%; display: grid; gap: 6px; justify-items: center; margin-top: 4px; padding-top: 14px; border-top: 2px dashed #e6dac3; }
+.tomorrow-road { display: grid; gap: 1px; justify-items: center; }
+.tomorrow-road b { font-weight: 900; font-size: 22px; color: var(--ai); }
+.tomorrow-taikai { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 13px; font-weight: 700; color: var(--ai); background: #fff6e6; border-radius: 12px; padding: 8px 12px; }
+.tomorrow-taikai img { width: 30px; height: auto; flex: none; }
 .slips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 100%; }
 .slip { flex: 1 1 200px; position: relative; display: grid; gap: 2px; border: 2px dashed #e6dac3; border-radius: 16px; padding: 14px 12px; background: #fff; }
 .slip-label { font-size: 11.5px; font-weight: 700; color: var(--shu-2); letter-spacing: 0.14em; }
@@ -235,6 +240,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .page { padding-top: 28px; display: grid; gap: 16px; }
 .page h1 { font-size: 28px; color: var(--ai); }
 .page h2 { font-size: 20px; margin-top: 14px; color: var(--ai); }
+.page ol.news { list-style: none; padding: 0; gap: 0; }
+.news li { display: grid; gap: 4px; padding: 16px 0; border-top: 2px dashed #e6dac3; }
+.news time { font-size: 12.5px; font-weight: 700; color: var(--shu-2); letter-spacing: 0.08em; }
+.news h2 { margin-top: 0; font-size: 18px; }
 .page ol, .page ul { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
 .about { padding-top: 56px; gap: 14px; }
 /* A small sun-and-horizon mark over each section heading. */

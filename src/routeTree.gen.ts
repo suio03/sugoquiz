@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AsobikataRouteImport } from './routes/asobikata'
+import { Route as OshiraseRouteImport } from './routes/oshirase'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ToukouRouteImport } from './routes/toukou'
@@ -27,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const AsobikataRoute = AsobikataRouteImport.update({
   id: '/asobikata',
   path: '/asobikata',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OshiraseRoute = OshiraseRouteImport.update({
+  id: '/oshirase',
+  path: '/oshirase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -68,6 +74,7 @@ const KumiIdRoute = KumiIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/asobikata': typeof AsobikataRoute
+  '/oshirase': typeof OshiraseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/toukou': typeof ToukouRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/asobikata': typeof AsobikataRoute
+  '/oshirase': typeof OshiraseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/toukou': typeof ToukouRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/asobikata': typeof AsobikataRoute
+  '/oshirase': typeof OshiraseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/toukou': typeof ToukouRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/asobikata'
+    | '/oshirase'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/toukou'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/asobikata'
+    | '/oshirase'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/toukou'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/asobikata'
+    | '/oshirase'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/toukou'
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AsobikataRoute: typeof AsobikataRoute
+  OshiraseRoute: typeof OshiraseRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ToukouRoute: typeof ToukouRoute
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/asobikata'
       fullPath: '/asobikata'
       preLoaderRoute: typeof AsobikataRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oshirase': {
+      id: '/oshirase'
+      path: '/oshirase'
+      fullPath: '/oshirase'
+      preLoaderRoute: typeof OshiraseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -218,6 +238,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AsobikataRoute: AsobikataRoute,
+  OshiraseRoute: OshiraseRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ToukouRoute: ToukouRoute,
