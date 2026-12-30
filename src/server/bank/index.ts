@@ -1,4 +1,5 @@
 // The question bank: server only. Nothing in src/routes or src/components may import this.
+import { spellings } from '../../lib/spellings.ts'
 import { norm } from '../../lib/norm'
 import type { Question } from './types'
 import { day1 } from './day1'
@@ -45,7 +46,10 @@ function indexOf(q: Question): Index {
 }
 
 /** The listed answer a typed text counts as, if any. */
-export const findAnswer = (q: Question, text: string) => indexOf(q).byNorm.get(norm(text)) ?? null
+export function findAnswer(q: Question, text: string) {
+  const { byNorm } = indexOf(q)
+  return spellings(q, text).map((s) => byNorm.get(s)).find((a) => a !== undefined) ?? null
+}
 
 /** Share of players who gave an answer: the prior blended with the real count. */
 export function shareOf(q: Question, display: string, n: number, total: number) {

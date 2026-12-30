@@ -21,5 +21,7 @@ export type Question = {
   rule: string
   /** True when `answers` holds every right answer, so nothing off the list can be right. */
   closed: boolean
+  /** Endings people add to an answer (総理, けん). A text that is not on the list is looked up again without them. */
+  endings?: string[]
   answers: Answer[]
 }

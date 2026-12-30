@@ -9,6 +9,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { norm } from '../src/lib/norm.ts'
+import { spellings } from '../src/lib/spellings.ts'
 import type { Question } from '../src/server/bank/types.ts'
 
 const args = process.argv.slice(2).filter((a) => a !== '--local')
@@ -27,8 +28,8 @@ async function questionOf(qid: string) {
 }
 /** The listed answer a text is a spelling of. */
 function listed(q: Question, text: string) {
-  const key = norm(text)
-  for (const [name, , ...more] of q.answers) if ([name, ...more].some((s) => norm(String(s)) === key)) return String(name)
+  for (const key of spellings(q, text))
+    for (const [name, , ...more] of q.answers) if ([name, ...more].some((s) => norm(String(s)) === key)) return String(name)
   return null
 }
 
@@ -50,6 +51,12 @@ for (const [qid, raw, verdict, shown] of rows) {
   if (inBank) {
     console.log(`– ${qid} ${raw}: already in the bank as ${inBank}`)
     sql.push(gone, settle('ok'))
+    continue
+  }
+  if (q.closed && verdict === 'no') {
+    // The game already refuses it; only the appeal is left to settle.
+    console.log(`× ${qid} ${raw}`)
+    sql.push(gone, settle('no'))
     continue
   }
   if (q.closed) {
