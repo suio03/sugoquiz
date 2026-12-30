@@ -1,7 +1,7 @@
 // Everything under /api/. The pages never see a question's answers except through these replies.
 import { QUESTIONS, SUBJECTS, PREFS, dayOf, diceOf, type AnswerRes, type Result, type ResultQ, type Slot, type Today } from '../lib/game'
 import { norm } from '../lib/norm'
-import { findAnswer, questionsOf, shareOf } from './bank'
+import { editionOf, findAnswer, questionsOf, shareOf } from './bank'
 import type { Question } from './bank/types'
 import { judge } from './judge'
 import { handleGroup, mineOf } from './groups'
@@ -33,11 +33,13 @@ export async function allow(db: D1Database, key: string, max: number) {
   return (r?.n ?? 1) <= max
 }
 
-type Play = { answers: Slot[]; total: number; done: boolean }
+type Play = { answers: Slot[]; total: number; done: boolean; edition: number }
 async function playOf(db: D1Database, day: number, pid: string): Promise<Play | null> {
-  const r = await db.prepare('SELECT answers, total, done FROM plays WHERE day = ? AND pid = ?').bind(day, pid).first<{ answers: string; total: number; done: number }>()
-  return r ? { answers: JSON.parse(r.answers), total: r.total, done: !!r.done } : null
+  const r = await db.prepare('SELECT answers, total, done, edition FROM plays WHERE day = ? AND pid = ?').bind(day, pid).first<{ answers: string; total: number; done: number; edition: number }>()
+  return r ? { answers: JSON.parse(r.answers), total: r.total, done: !!r.done, edition: r.edition } : null
 }
+/** The edition a page not yet in a game was showing. A page opened before editions existed sends none: the first. */
+const shownEdition = (day: number, v: unknown) => (v === editionOf(day) ? editionOf(day) : 1)
 const empty = (): Slot[] => Array.from({ length: QUESTIONS }, () => null)
 
 /** How many players gave each answer to a question; '' is everyone who finished it. */
@@ -53,10 +55,12 @@ async function today(request: Request, env: E) {
   const play = setCookie ? null : await playOf(env.DB, day, pid)
   const players = await env.DB.prepare('SELECT COUNT(*) AS c FROM plays WHERE day = ?').bind(day).first<{ c: number }>()
   const mine = setCookie ? { groups: [], rivals: [], piece: null } : await mineOf(env.DB, day, pid)
+  const edition = play?.edition ?? editionOf(day)
   const body: Today = {
     ...mine,
     day,
-    questions: questionsOf(day).map((q) => ({ subject: q.subject, text: q.text, note: q.note })),
+    edition,
+    questions: questionsOf(day, edition).map((q) => ({ subject: q.subject, text: q.text, note: q.note })),
     answers: play?.answers ?? empty(),
     total: play?.total ?? 0,
     done: play?.done ?? false,
@@ -103,16 +107,16 @@ async function resolve(request: Request, env: E, q: Question, text: string): Pro
 
 async function answer(request: Request, env: E) {
   const { pid, setCookie } = player(request)
-  const b = (await request.json().catch(() => null)) as { day?: number; q?: number; text?: string; pass?: boolean } | null
+  const b = (await request.json().catch(() => null)) as { day?: number; edition?: number; q?: number; text?: string; pass?: boolean } | null
   const now = dayOf(Date.now())
   const no = (r: AnswerRes) => json(r)
   // A game started before midnight in Japan may be finished after it.
   if (!b || typeof b.day !== 'number' || (b.day !== now && b.day !== now - 1)) return no({ ok: false, why: 'day' })
   const day = b.day
-  const play = (setCookie ? null : await playOf(env.DB, day, pid)) ?? { answers: empty(), total: 0, done: false }
+  const play = (setCookie ? null : await playOf(env.DB, day, pid)) ?? { answers: empty(), total: 0, done: false, edition: shownEdition(day, b.edition) }
   const qi = play.answers.findIndex((a) => a === null)
   if (qi < 0 || b.q !== qi) return no({ ok: false, why: 'order' })
-  const q = questionsOf(day)[qi]
+  const q = questionsOf(day, play.edition)[qi]
   const text = (b.text ?? '').trim().slice(0, 40)
 
   let slot: NonNullable<Slot>
@@ -135,8 +139,8 @@ async function answer(request: Request, env: E) {
   const up = 'INSERT INTO tally (qid, ans, n) VALUES (?, ?, 1) ON CONFLICT(qid, ans) DO UPDATE SET n = n + 1'
   await env.DB.batch([
     env.DB.prepare(
-      'INSERT INTO plays (day, pid, total, done, answers, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(day, pid) DO UPDATE SET total = excluded.total, done = excluded.done, answers = excluded.answers',
-    ).bind(day, pid, play.total, play.done ? 1 : 0, JSON.stringify(play.answers), Date.now()),
+      'INSERT INTO plays (day, pid, total, done, answers, created_at, edition) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(day, pid) DO UPDATE SET total = excluded.total, done = excluded.done, answers = excluded.answers',
+    ).bind(day, pid, play.total, play.done ? 1 : 0, JSON.stringify(play.answers), Date.now(), play.edition),
     env.DB.prepare(up).bind(q.id, ''),
     ...(slot.a ? [env.DB.prepare(up).bind(q.id, slot.a)] : []),
   ])
@@ -152,7 +156,7 @@ async function result(request: Request, env: E, url: URL) {
   const play = Number.isInteger(day) ? await playOf(env.DB, day, pid) : null
   // The answers of a day are only shown to a player who has finished it.
   if (!play?.done) return fail(403, 'not finished')
-  const qs = questionsOf(day)
+  const qs = questionsOf(day, play.edition)
   const votes = await env.DB.prepare(`SELECT qid, v FROM votes WHERE pid = ? AND qid IN (${qs.map(() => '?').join(',')})`).bind(pid, ...qs.map((q) => q.id)).all<{ qid: string; v: number }>()
   const voted = new Map(votes.results.map((r) => [r.qid, r.v]))
   const questions: ResultQ[] = []
@@ -181,17 +185,18 @@ async function result(request: Request, env: E, url: URL) {
 }
 
 /** The question a vote or an appeal is about, from the day and the place in it. */
-function pick(b: { day?: unknown; q?: unknown } | null) {
+async function pick(db: D1Database, pid: string, b: { day?: unknown; edition?: unknown; q?: unknown } | null) {
   if (!b || typeof b.day !== 'number' || typeof b.q !== 'number') return null
   const now = dayOf(Date.now())
   if (b.day < 1 || b.day > now) return null
-  return questionsOf(b.day)[b.q] ?? null
+  const play = await playOf(db, b.day, pid)
+  return questionsOf(b.day, play?.edition ?? shownEdition(b.day, b.edition))[b.q] ?? null
 }
 
 async function vote(request: Request, env: E) {
   const { pid } = player(request)
   const b = (await request.json().catch(() => null)) as { day?: number; q?: number; v?: number } | null
-  const q = pick(b)
+  const q = await pick(env.DB, pid, b)
   if (!q || (b!.v !== 1 && b!.v !== -1)) return fail(400, 'bad request')
   await env.DB.prepare('INSERT INTO votes (qid, pid, v, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(qid, pid) DO UPDATE SET v = excluded.v').bind(q.id, pid, b!.v, Date.now()).run()
   return json({ ok: true })
@@ -200,7 +205,7 @@ async function vote(request: Request, env: E) {
 async function appeal(request: Request, env: E) {
   const { pid } = player(request)
   const b = (await request.json().catch(() => null)) as { day?: number; q?: number; text?: string } | null
-  const q = pick(b)
+  const q = await pick(env.DB, pid, b)
   const text = (b?.text ?? '').trim().slice(0, 40)
   if (!q || !norm(text)) return fail(400, 'bad request')
   if (!(await allow(env.DB, `appeal:${await ipHash(request, env)}:${Math.floor(Date.now() / 3600000)}`, 30))) return fail(429, 'too many')

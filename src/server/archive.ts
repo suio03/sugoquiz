@@ -1,7 +1,7 @@
 // Past days with every answer, for the /kako pages. Server only.
 import { env } from 'cloudflare:workers'
 import { dayOf } from '../lib/game'
-import { questionsOf, shareOf } from './bank'
+import { allQuestionsOf, shareOf } from './bank'
 
 export type ArchiveDay = {
   day: number
@@ -13,13 +13,13 @@ export const lastPublic = () => dayOf(Date.now()) - 1
 
 export function list() {
   const out: { day: number; texts: string[] }[] = []
-  for (let d = lastPublic(); d >= 1; d--) out.push({ day: d, texts: questionsOf(d).map((q) => q.text) })
+  for (let d = lastPublic(); d >= 1; d--) out.push({ day: d, texts: allQuestionsOf(d).map((q) => q.text) })
   return out
 }
 
 export async function day(n: number): Promise<ArchiveDay | null> {
   if (!Number.isInteger(n) || n < 1 || n > lastPublic()) return null
-  const qs = questionsOf(n)
+  const qs = allQuestionsOf(n)
   const { results } = await env.DB.prepare(`SELECT qid, ans, n FROM tally WHERE qid IN (${qs.map(() => '?').join(',')})`)
     .bind(...qs.map((q) => q.id))
     .all<{ qid: string; ans: string; n: number }>()

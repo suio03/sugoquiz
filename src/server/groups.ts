@@ -42,9 +42,9 @@ async function view(request: Request, env: E, url: URL) {
   const { results: rows } = await env.DB.prepare('SELECT pid, name, piece FROM members WHERE gid = ? ORDER BY joined_at').bind(id).all<{ pid: string; name: string; piece: string }>()
   const pids = rows.map((r) => r.pid)
   const { results: plays } = pids.length
-    ? await env.DB.prepare(`SELECT day, pid, total, done, answers FROM plays WHERE pid IN (${marks(pids.length)}) AND (day = ? OR day BETWEEN ? AND ?)`)
+    ? await env.DB.prepare(`SELECT day, pid, total, done, answers, edition FROM plays WHERE pid IN (${marks(pids.length)}) AND (day = ? OR day BETWEEN ? AND ?)`)
         .bind(...pids, day, TAIKAI.from, TAIKAI.to)
-        .all<{ day: number; pid: string; total: number; done: number; answers: string }>()
+        .all<{ day: number; pid: string; total: number; done: number; answers: string; edition: number }>()
     : { results: [] }
   const of = (p: string, d: number) => plays.find((x) => x.pid === p && x.day === d)
   const slots = new Map(rows.map((r) => [r.pid, of(r.pid, day) ? (JSON.parse(of(r.pid, day)!.answers) as Slot[]) : null]))
@@ -66,10 +66,11 @@ async function view(request: Request, env: E, url: URL) {
   // The answers of the day are only shown to a member who has finished it.
   let answers: GroupQ[] | null = null
   if (!back && joined && of(pid, day)?.done) {
-    answers = questionsOf(day).map((q, i) => {
+    answers = questionsOf(day, of(pid, day)!.edition).map((q, i) => {
       const given = rows.flatMap((r) => {
         const s = slots.get(r.pid)?.[i]
-        return s ? [{ name: r.name, piece: r.piece, a: s.a, d: s.d, twin: false }] : []
+        // A member who began with the day's other set was asked something else here.
+        return s && questionsOf(day, of(r.pid, day)!.edition)[i].id === q.id ? [{ name: r.name, piece: r.piece, a: s.a, d: s.d, twin: false }] : []
       })
       for (const x of given) x.twin = !!x.a && given.filter((y) => y.a === x.a).length > 1
       return { subject: q.subject, text: q.text, given }

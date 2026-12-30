@@ -4,6 +4,7 @@ import { norm } from '../../lib/norm'
 import type { Question } from './types'
 import { day1 } from './day1'
 import { day2 } from './day2'
+import { day2a } from './day2a.ts'
 import { day3 } from './day3'
 import { day4 } from './day4'
 import { day5 } from './day5'
@@ -20,8 +21,20 @@ import { day14 } from './day14'
 const DAYS: Question[][] = [day1, day2, day3, day4, day5, day6, day7, day8, day9, day10, day11, day12, day13, day14]
 export const BANK_DAYS = DAYS.length
 
+/** Days whose questions were replaced while people were playing: the set the day opened with (edition 1). */
+const OPENED_WITH: Record<number, Question[]> = { 2: day2a }
+/** The edition a game begun now gets. */
+export const editionOf = (day: number) => (OPENED_WITH[day] ? 2 : 1)
+
 /** The seven questions of a day. After the last written day the bank starts again from the first. */
-export const questionsOf = (day: number) => DAYS[(((day - 1) % DAYS.length) + DAYS.length) % DAYS.length]
+export const questionsOf = (day: number, edition = editionOf(day)) =>
+  (edition < editionOf(day) && OPENED_WITH[day]) || DAYS[(((day - 1) % DAYS.length) + DAYS.length) % DAYS.length]
+
+/** Every question asked on a day, those of a replaced set last. */
+export function allQuestionsOf(day: number) {
+  const now = questionsOf(day)
+  return [...now, ...questionsOf(day, 1).filter((q) => !now.some((x) => x.id === q.id))]
+}
 
 /** Share of players expected to give an answer of each tier before anyone has played. */
 const PRIOR = [0, 0.22, 0.1, 0.06, 0.03, 0.01, 0.003]

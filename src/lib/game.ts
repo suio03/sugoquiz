@@ -108,7 +108,8 @@ export const PREFS = '北海道 青森県 岩手県 宮城県 秋田県 山形�
 // What the API sends.
 export type Slot = { a: string | null; d: number; raw: string } | null
 export type TodayQ = { subject: string; text: string; note: string }
-export type Today = { day: number; questions: TodayQ[]; answers: Slot[]; total: number; done: boolean; players: number; groups: MyGroup[]; rivals: Rival[]; piece: string | null }
+/** edition: which set of the day's questions this is; the server needs it back with the first answer. */
+export type Today = { day: number; edition: number; questions: TodayQ[]; answers: Slot[]; total: number; done: boolean; players: number; groups: MyGroup[]; rivals: Rival[]; piece: string | null }
 
 /** The pieces a group member can pick; each is a picture in /stickers. */
 export const PIECES = ['daruma', 'manekineko', 'yukiusagi', 'hitsuji', 'dog', 'cat', 'kame', 'shishimai'] as const

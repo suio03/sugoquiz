@@ -22,7 +22,8 @@ for (const d of only) {
   console.log(`day${d}`)
   if (day.length !== 7) err(`has ${day.length} questions, not 7`)
   day.forEach((q, i) => {
-    if (q.id !== `d${d}q${i + 1}`) err(`${q.id}: id should be d${d}q${i + 1}`)
+    // q8 on: a question that replaced one while its day was being played.
+    if (q.id !== `d${d}q${i + 1}` && q.id !== `d${d}q${i + 8}`) err(`${q.id}: id should be d${d}q${i + 1}`)
     if (q.subject !== SUBJECTS[i]) err(`${q.id}: subject should be ${SUBJECTS[i]}`)
     if (/[。.]$/.test(q.text) || /[。.]$/.test(q.note)) err(`${q.id}: text or note ends with a period`)
     if (!q.rule) err(`${q.id}: no rule`)

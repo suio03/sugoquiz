@@ -95,7 +95,7 @@ export function Game() {
       if (!pass && !typed) return
       setBusy(true)
       try {
-        const r = await api<AnswerRes>('/api/answer', { day: today.day, q: qi, text: typed, pass })
+        const r = await api<AnswerRes>('/api/answer', { day: today.day, edition: today.edition, q: qi, text: typed, pass })
         if (r.ok) {
           setShown({ display: r.display, dice: r.dice, share: r.share, from: today.total })
           setToday({ ...today, answers: r.answers, total: r.total, done: r.done })
@@ -156,7 +156,7 @@ export function Game() {
   const appeal = () => {
     if (!miss || miss.sent) return
     setMiss({ ...miss, sent: true })
-    void api('/api/appeal', { day: today.day, q: qi, text: miss.text }).catch(() => {})
+    void api('/api/appeal', { day: today.day, edition: today.edition, q: qi, text: miss.text }).catch(() => {})
     track('Appeal')
   }
   const vote = (v: number) => {

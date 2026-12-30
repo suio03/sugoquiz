@@ -24,7 +24,10 @@ async function questionOf(qid: string) {
   const d = /^d(\d+)q\d+$/.exec(qid)?.[1]
   if (!d) return null
   if (!days.has(d)) days.set(d, (await import(`../src/server/bank/day${d}.ts`))[`day${d}`])
-  return days.get(d)!.find((q) => q.id === qid) ?? null
+  const found = days.get(d)!.find((q) => q.id === qid)
+  if (found || d !== '2') return found ?? null
+  // Day 2 was replaced while it was being played; its first set is kept apart.
+  return (await import('../src/server/bank/day2a.ts')).day2a.find((q) => q.id === qid) ?? null
 }
 /** The listed answer a text is a spelling of. */
 function listed(q: Question, text: string) {
