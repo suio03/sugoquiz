@@ -5,6 +5,7 @@ import { findAnswer, questionsOf, shareOf } from './bank'
 import type { Question } from './bank/types'
 import { judge } from './judge'
 import { handleGroup, mineOf } from './groups'
+import { report } from './report'
 
 export type E = Env & { OPENAI_API_KEY?: string; IP_SALT?: string }
 
@@ -139,6 +140,8 @@ async function answer(request: Request, env: E) {
     env.DB.prepare(up).bind(q.id, ''),
     ...(slot.a ? [env.DB.prepare(up).bind(q.id, slot.a)] : []),
   ])
+  if (qi === 0) report(request, pid, 'Server Start', { day })
+  if (play.done) report(request, pid, 'Server Finish', { day, total: play.total })
   const res: AnswerRes = { ok: true, display: slot.a ?? '', dice: slot.d, share, total: play.total, done: play.done, answers: play.answers }
   return json(res, setCookie ? { headers: { 'set-cookie': setCookie } } : {})
 }

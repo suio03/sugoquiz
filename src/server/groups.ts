@@ -1,4 +1,5 @@
 // 組 (groups): people who share an invite link, play the same daily questions and compare.
+import { report } from './report'
 import { MAX_MEMBERS, PIECES, QUESTIONS, TAIKAI, dayOf, type GroupQ, type GroupView, type Member, type MyGroup, type Rival, type Slot } from '../lib/game'
 import { questionsOf } from './bank'
 import { allow, fail, ipHash, json, player, type E } from './api'
@@ -94,6 +95,7 @@ async function create(request: Request, env: E) {
     env.DB.prepare('INSERT INTO groups (id, name, owner, created_at) VALUES (?, ?, ?, ?)').bind(id, group, pid, now),
     env.DB.prepare('INSERT INTO members (gid, pid, name, piece, joined_at) VALUES (?, ?, ?, ?, ?)').bind(id, pid, name, pieceOf(b?.piece), now),
   ])
+  report(request, pid, 'Server Group Create')
   return json({ id, name: group }, setCookie ? { headers: { 'set-cookie': setCookie } } : {})
 }
 
@@ -114,6 +116,7 @@ async function join(request: Request, env: E) {
   await env.DB.prepare('INSERT INTO members (gid, pid, name, piece, joined_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(gid, pid) DO UPDATE SET name = excluded.name, piece = excluded.piece')
     .bind(id, pid, name, pieceOf(b?.piece), Date.now())
     .run()
+  if (!g.me) report(request, pid, 'Server Group Join')
   return json({ ok: true }, setCookie ? { headers: { 'set-cookie': setCookie } } : {})
 }
 
