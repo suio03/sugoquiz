@@ -1,0 +1,47 @@
+// The question bank: server only. Nothing in src/routes or src/components may import this.
+import { norm } from '../../lib/norm'
+import type { Question } from './types'
+import { day1 } from './day1'
+import { day2 } from './day2'
+import { day3 } from './day3'
+import { day4 } from './day4'
+import { day5 } from './day5'
+import { day6 } from './day6'
+import { day7 } from './day7'
+
+const DAYS: Question[][] = [day1, day2, day3, day4, day5, day6, day7]
+export const BANK_DAYS = DAYS.length
+
+/** The seven questions of a day. After the last written day the bank starts again from the first. */
+export const questionsOf = (day: number) => DAYS[(((day - 1) % DAYS.length) + DAYS.length) % DAYS.length]
+
+/** Share of players expected to give an answer of each tier before anyone has played. */
+const PRIOR = [0, 0.22, 0.1, 0.06, 0.03, 0.01, 0.003]
+/** Prior of an answer that is not on the list and was accepted later. */
+export const NEW_PRIOR = 0.003
+/** How many imagined players the prior is worth: real counts take over as players arrive. */
+const PRIOR_WEIGHT = 200
+
+type Index = { byNorm: Map<string, string>; prior: Map<string, number> }
+const cache = new Map<string, Index>()
+function indexOf(q: Question): Index {
+  let ix = cache.get(q.id)
+  if (!ix) {
+    ix = { byNorm: new Map(), prior: new Map() }
+    for (const [display, tier, ...alt] of q.answers) {
+      ix.prior.set(display, PRIOR[tier])
+      for (const s of [display, ...alt]) ix.byNorm.set(norm(s), display)
+    }
+    cache.set(q.id, ix)
+  }
+  return ix
+}
+
+/** The listed answer a typed text counts as, if any. */
+export const findAnswer = (q: Question, text: string) => indexOf(q).byNorm.get(norm(text)) ?? null
+
+/** Share of players who gave an answer: the prior blended with the real count. */
+export function shareOf(q: Question, display: string, n: number, total: number) {
+  const prior = indexOf(q).prior.get(display) ?? NEW_PRIOR
+  return (prior * PRIOR_WEIGHT + n) / (PRIOR_WEIGHT + total)
+}

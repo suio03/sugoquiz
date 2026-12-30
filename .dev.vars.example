@@ -1,0 +1,3 @@
+IP_SALT=any-random-string
+# Judges answers that are not on the list. Without it such answers are only queued for review.
+OPENAI_API_KEY=

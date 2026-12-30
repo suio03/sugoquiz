@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>すごクイズ 分享时机 mockup</title>
+<style>
+@import url('../../node_modules/@fontsource/zen-maru-gothic/500.css');
+@import url('../../node_modules/@fontsource/zen-maru-gothic/700.css');
+@import url('../../node_modules/@fontsource/zen-maru-gothic/900.css');
+:root {
+  --ai: #22355e; --ai-deep: #121c37; --shu: #dd5530; --shu-2: #c2421f; --shu-e: #8a2b12;
+  --kin: #ebb84a; --kin-2: #f6d98a; --washi: #f6f1e7; --paper: #fffdf8; --ink: #1f2433; --soft: #595e6e;
+  --line: #e3dacb; --edge: #d6c8ad; --green: #06c755; --green-e: #04913e;
+  --font: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
+  --sg-a: #1b2a4f; --sg-b: #24365f;
+  --seigaiha:
+    radial-gradient(circle at 50% 100%, var(--sg-a) 0 7px, var(--sg-b) 7px 9px, var(--sg-a) 9px 14px, var(--sg-b) 14px 16px, var(--sg-a) 16px 21px, var(--sg-b) 21px 23px, transparent 23px) 0 0 / 46px 23px,
+    radial-gradient(circle at 50% 100%, var(--sg-a) 0 7px, var(--sg-b) 7px 9px, var(--sg-a) 9px 14px, var(--sg-b) 14px 16px, var(--sg-a) 16px 21px, var(--sg-b) 21px 23px, transparent 23px) 23px 11.5px / 46px 23px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 40px 32px 80px; background: #ece6d8; color: var(--ink); font: 500 15px/1.7 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+.page-h { font: 900 22px/1.4 -apple-system, 'PingFang SC', sans-serif; margin-bottom: 6px; }
+.page-p { font: 14px/1.7 -apple-system, 'PingFang SC', sans-serif; color: #555; margin-bottom: 34px; max-width: 760px; }
+.wall { display: grid; grid-template-columns: repeat(auto-fill, 340px); gap: 44px 36px; align-items: start; }
+.shot { display: grid; gap: 12px; }
+.cap { font: 13.5px/1.65 -apple-system, 'PingFang SC', sans-serif; color: #333; }
+.cap b { display: block; font-size: 15px; margin-bottom: 2px; }
+.cap i { font-style: normal; color: #8a2b12; }
+.cap ul { margin: 6px 0 0; padding-left: 18px; color: #555; }
+.phone { width: 340px; height: 660px; border-radius: 38px; border: 9px solid #17181c; overflow: hidden; position: relative; background: var(--washi); box-shadow: 0 24px 50px rgba(20, 25, 45, 0.25); }
+.screen { height: 100%; overflow: hidden; padding: 18px 14px; display: grid; gap: 12px; align-content: start; }
+.dark { background: var(--seigaiha), var(--ai-deep); color: #fff; }
+.top { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 15px; color: var(--ai); }
+.dark .top { color: #fff; }
+.top small { font-size: 11.5px; font-weight: 700; opacity: 0.7; }
+.card { background: var(--paper); color: var(--ink); border-radius: 22px; padding: 20px 16px; display: grid; gap: 11px; box-shadow: 0 6px 0 var(--edge), 0 16px 28px rgba(34, 53, 94, 0.12); }
+.card h2 { font-size: 18px; color: var(--ai); font-weight: 900; line-height: 1.4; }
+.center { text-align: center; justify-items: center; }
+.eyebrow { font-size: 12px; font-weight: 700; color: var(--shu-2); letter-spacing: 0.08em; }
+.fine { font-size: 12.5px; color: var(--soft); line-height: 1.6; }
+.btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 54px; border-radius: 999px; border: 0; font: 900 16px var(--font); color: #fff; cursor: pointer; }
+.btn-line { background: linear-gradient(#22d86c, var(--green) 55%, #05b54c); box-shadow: 0 5px 0 var(--green-e), 0 12px 20px rgba(4, 145, 62, 0.28); }
+.btn-main { background: linear-gradient(#ee7046, var(--shu) 55%, var(--shu-2)); box-shadow: 0 5px 0 var(--shu-e), 0 12px 20px rgba(138, 43, 18, 0.28); }
+.btn::after { content: ''; position: absolute; left: 18px; right: 18px; top: 5px; height: 11px; border-radius: 999px; background: linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0)); }
+.btn svg { width: 26px; height: 26px; }
+.minis { display: flex; gap: 8px; width: 100%; }
+.mini { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font: 900 12.5px var(--font); color: var(--ink); box-shadow: 0 2px 0 var(--edge); }
+.mini i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: #fff; font: 900 11px sans-serif; font-style: normal; }
+.i-x { background: #111; } .i-copy { background: var(--shu); } .i-more { background: #5b6478; }
+.later { font-size: 13px; font-weight: 700; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; }
+.dark .later { color: rgba(255,255,255,0.75); }
+.total { font-size: 60px; font-weight: 900; color: var(--shu); line-height: 1; }
+.total small { font-size: 20px; color: var(--ai); margin-left: 4px; }
+.dices { display: flex; gap: 4px; }
+.dices span { width: 26px; height: 26px; border-radius: 7px; background: #fffdf8; border: 1.5px solid #cbbd9f; display: grid; place-items: center; font: 900 13px var(--font); color: var(--ink); box-shadow: 0 2px 0 rgba(31,36,51,0.2); }
+.dices .hi { color: var(--shu); border-color: var(--kin); }
+.kumi { background: linear-gradient(180deg, #fff6e6, var(--paper)); box-shadow: 0 0 0 2px var(--kin-2), 0 6px 0 var(--edge), 0 16px 28px rgba(34, 53, 94, 0.14); }
+.ranks { display: grid; gap: 5px; width: 100%; }
+.rank { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 13px; font-weight: 900; text-align: left; }
+.rank.me { background: #fff3ec; }
+.rank b { font-size: 21px; color: var(--shu); }
+.rank span { color: var(--ai); }
+.rank em { font-style: normal; font-size: 11px; color: var(--soft); font-weight: 700; margin-left: 6px; }
+.notice { background: #fff3ec; border: 2px solid #f3c3b1; border-radius: 20px; padding: 16px 14px; display: grid; gap: 10px; }
+.notice h2 { font-size: 16.5px; color: var(--shu-2); font-weight: 900; }
+.field { border: 2px solid var(--line); border-radius: 14px; padding: 11px 13px; background: #fff; font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 5px 13px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-size: 13px; font-weight: 900; color: var(--ai); }
+.chip.on { background: var(--ai); border-color: var(--ai); color: #fff; }
+.label { font-size: 13px; font-weight: 900; color: var(--ai); }
+.hero { display: grid; gap: 14px; justify-items: center; text-align: center; align-content: center; height: 100%; padding: 0 8px; }
+.hero h1 { font-size: 27px; font-weight: 900; line-height: 1.4; }
+.hero h1 em { font-style: normal; color: var(--kin); }
+.hero p { font-size: 14.5px; color: rgba(255,255,255,0.86); }
+.badge { width: 84px; height: 84px; border-radius: 26px; background: var(--kin); display: grid; place-items: center; font: 900 40px var(--font); color: var(--ai-deep); box-shadow: 0 6px 0 #a87b1f; transform: rotate(-5deg); }
+.toast { position: absolute; left: 14px; right: 14px; bottom: 16px; background: rgba(18, 28, 55, 0.94); color: #fff; border-radius: 16px; padding: 12px 14px; font-size: 13.5px; font-weight: 700; text-align: center; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px 14px; background: rgba(255, 253, 248, 0.96); border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.bar .btn { min-height: 46px; font-size: 14.5px; }
+.bar .mini { flex: none; padding: 0 14px; min-height: 46px; }
+.tabs { display: flex; gap: 6px; }
+.tab { padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 900; color: var(--ai); background: #efe8d9; }
+.tab.on { background: var(--ai); color: #fff; }
+.group-h { grid-column: 1 / -1; font: 900 17px/1.4 -apple-system, 'PingFang SC', sans-serif; padding-top: 6px; border-top: 2px solid #d9d0bd; }
+.group-h small { display: block; font-weight: 400; font-size: 13.5px; color: #555; }
+.who { display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; padding: 10px 12px; border-radius: 14px; background: #fff3ec; font-weight: 900; }
+.who b { margin-left: auto; font-size: 24px; color: var(--shu); }
+.mask { letter-spacing: 2px; color: #b8ab8e; }
+</style>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="line" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.2c-5.2 0-9.4 3.4-9.4 7.6 0 3.8 3.3 6.9 7.8 7.5.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.400-3.2 7.400-5.500c1.400-1.500 2-3 2-4.700 0-4.200-4.200-7.600-9.300-7.600z"/></symbol></svg>
+
+<p class="page-h">すごクイズ：分享和组队邀请在什么时候出现（第 2 版）</p>
+<p class="page-p">主线只有一条：答完 → 填昵称 → 点绿色按钮发到 LINE。题目全站同一套，每人只答一次，组里用的就是这份成绩，不用等人齐。按钮规则：绿色大按钮只给 LINE，橙色大按钮只给「开始答题 / 建组」，其余都是小按钮。</p>
+
+<div class="wall">
+
+<p class="group-h">主线：邀请的人<small>答完第一局，当场邀请</small></p>
+
+<div class="shot">
+  <div class="phone"><div class="screen">
+    <div class="card center" style="padding:16px">
+      <p class="eyebrow">甲州街道・#001</p>
+      <p class="total">27<small>マス</small></p>
+      <p style="font-weight:900;color:var(--ai)">下諏訪まで進みました</p>
+      <div class="dices"><span>3</span><span class="hi">6</span><span>4</span><span>2</span><span class="hi">5</span><span>4</span><span>3</span></div>
+    </div>
+    <div class="card kumi center">
+      <h2>家族や友だちは、<br>27マスをこえられる？</h2>
+      <div class="field" style="width:100%;text-align:left;color:#9a9486">あなたのニックネーム</div>
+      <button class="btn btn-line"><svg><use href="#line"/></svg>LINEで対戦にさそう</button>
+      <div class="minis"><span class="mini"><i class="i-copy">⧉</i>リンクをコピー</span><span class="mini"><i class="i-more">↑</i>その他</span></div>
+      <p class="fine">同じ7問で勝負。あなたの27マスが最初の記録になります。</p>
+    </div>
+    <p class="fine" style="text-align:center">結果だけシェアする　<u>X</u>・<u>コピー</u></p>
+  </div></div>
+  <div class="cap"><b>① 答完 7 题（还没有组）：最重要的一屏</b>
+    成绩下面紧跟金边卡片：<i>家人朋友能超过 27 格吗？</i>
+    <ul><li>输入框 = 你的昵称（只填这一项）</li><li>绿色大按钮「LINEで対戦にさそう」= 用 LINE 邀人对战。点一下：后台自动建组「たろうの組」，同时打开 LINE</li><li>小字：同样的 7 题一决胜负，你的 27 格是第一条记录</li><li>最底下一行小字 = 只分享成绩（X、复制），不抢位置</li><li>抽签、御朱印、每题回顾排在这之后</li></ul></div>
+</div>
+
+<div class="shot">
+  <div class="phone"><div class="screen" style="background:#8fa3c2;padding:0;align-content:stretch">
+    <div style="background:#2b3a55;color:#fff;padding:12px 16px;font-weight:900;font-size:14px">‹　山田家（4）</div>
+    <div style="padding:16px 12px;display:grid;gap:8px;justify-items:end;align-content:start">
+      <div style="background:#8de055;border-radius:18px 18px 4px 18px;padding:10px 13px;max-width:250px;font-size:13.5px;line-height:1.6;color:#111">🎲 すごクイズで27マス進んだよ。<br>同じ7問で勝負しよう！こえられる？<br><span style="color:#1558c0;text-decoration:underline">sugoquiz.com/kumi/k8jh5…</span></div>
+      <div style="background:#fff;border-radius:14px;overflow:hidden;width:250px;font-size:12px;color:#111"><img src="../../public/og.png" style="display:block;width:100%"><div style="padding:8px 10px"><b>たろうの組｜すごクイズ</b><br><span style="color:#666">答えがたくさんある、毎日7問のすごろくクイズ</span></div></div>
+    </div>
+  </div></div>
+  <div class="cap"><b>② LINE 群里看到的样子</b>
+    文字：<i>我在すごクイズ走了 27 格。用同样的 7 题比一比，你能超过吗？</i> 加组链接。
+    <ul><li>隔天才点开也说得通：链接进去答的是当天的题</li><li>下面的预览卡片用的是现在的 OG 图；以后可以换成带组名和分数的图</li></ul></div>
+</div>
+
+<div class="shot">
+  <div class="phone"><div class="screen">
+    <div class="top">すごクイズ <small>たろうの組</small></div>
+    <div class="card kumi">
+      <h2>さそいを送りました</h2>
+      <p class="fine">仲間が遊ぶと、ここに順位が並びます。待たずに、明日も遊べます。</p>
+      <p class="label">ほかのグループにも送る</p>
+      <div class="chips"><span class="chip">家族</span><span class="chip">親友</span><span class="chip">職場</span><span class="chip">サークル</span><span class="chip">同級生</span></div>
+      <a class="later" style="color:var(--shu-2)">組の名前を変える</a>
+    </div>
+    <div class="card">
+      <div class="tabs"><span class="tab on">きょう</span><span class="tab">三が日の合計</span></div>
+      <div class="ranks"><div class="rank me"><span>1</span><div>たろう<em>あなた</em></div><b>27</b></div></div>
+      <p class="fine">まだ、あなた一人です。</p>
+    </div>
+  </div></div>
+  <div class="cap"><b>③ 从 LINE 回来：组页</b>
+    标题「邀请已发出」。正文：伙伴玩了就会排在这里；不用等，明天照常玩。
+    <ul><li>「ほかのグループにも送る」= 再发给别的群：家人 / 好友 / 同事 / 社团 / 同学。点哪个就用那类群的说法打开 LINE</li><li>「組の名前を変える」= 改组名</li><li>下面是排名表，自己的 27 格已经在第一行；「まだ、あなた一人です」= 还只有你一个人</li></ul></div>
+</div>
+
+<p class="group-h">主线：被邀请的人<small>点开 LINE 里的链接</small></p>
+
+<div class="shot">
+  <div class="phone"><div class="screen dark">
+    <div class="hero">
+      <div class="badge">挑</div>
+      <h1><em>たろう</em>さんから<br>対戦のおさそい</h1>
+      <div class="who" style="color:var(--ink)">たろう<span class="mask">■■■■■■■</span><b>27</b></div>
+      <p>同じ7問で勝負です。答えは、遊んだあとに見られます。</p>
+      <div class="field" style="width:100%;text-align:left;color:#9a9486">あなたのニックネーム</div>
+      <button class="btn btn-main">きょうの7問に挑戦する</button>
+      <p style="font-size:12.5px">無料・登録不要・3分ほど</p>
+    </div>
+  </div></div>
+  <div class="cap"><b>④ 被邀请的人打开链接</b>
+    标题「太郎向你发来对战邀请」，下面一行是太郎的 27 格，答案用方块遮住。
+    <ul><li>正文：同样的 7 题；答案要自己玩完才能看</li><li>填昵称，橙色按钮「きょうの7問に挑戦する」= 挑战今天的 7 题</li><li>小字：免费、免注册、大约 3 分钟</li><li>隔天才打开：那一行换成「太郎今天还没玩」或他当天的成绩</li></ul></div>
+</div>
+
+<div class="shot">
+  <div class="phone"><div class="screen">
+    <div class="top">すごクイズ <small>たろうの組</small></div>
+    <div class="card center">
+      <p class="eyebrow">きょうの順位</p>
+      <h2>はなこさん、1位です</h2>
+      <div class="ranks">
+        <div class="rank me"><span>1</span><div>はなこ<em>あなた</em></div><b>31</b></div>
+        <div class="rank"><span>2</span><div>たろう</div><b>27</b></div>
+      </div>
+      <a class="later" style="color:var(--shu-2)">みんなの答えを見る</a>
+    </div>
+    <div class="card kumi center">
+      <h2>ほかの仲間とも遊ぶ</h2>
+      <p class="fine">親友や職場でも、自分の組をつくれます。</p>
+      <div class="minis"><span class="mini" style="min-height:46px">自分の組をつくる</span></div>
+    </div>
+    <div class="bar"><button class="btn btn-line"><svg><use href="#line"/></svg>LINEに結果を送る</button><span class="mini">その他</span></div>
+  </div></div>
+  <div class="cap"><b>⑤ 被邀请的人答完</b>
+    直接看到名次：<i>花子，你第 1 名</i>。「みんなの答えを見る」= 看大家的答案（现在解锁了）。
+    <ul><li>底部固定绿色按钮 = 把成绩发回 LINE 群：「31 格，超过太郎了」。这条消息会把群里其他人也带进来</li><li>下面卡片「和别的伙伴也玩」→ 建自己的组，做成小按钮，不和绿色按钮抢</li></ul></div>
+</div>
+
+<p class="group-h">之后每天，以及另一条入口</p>
+
+<div class="shot">
+  <div class="phone"><div class="screen">
+    <div class="card center" style="padding:16px">
+      <p class="eyebrow">日光街道・#002</p>
+      <p class="total">27<small>マス</small></p>
+      <p style="font-weight:900;color:var(--ai)">宇都宮まで進みました</p>
+      <div class="dices"><span>3</span><span class="hi">6</span><span>4</span><span>2</span><span class="hi">5</span><span>4</span><span>3</span></div>
+    </div>
+    <div class="card kumi center">
+      <p class="eyebrow">たろうの組</p>
+      <h2>いま 2位（4人中）<br>まだ 2人が遊んでいません</h2>
+      <button class="btn btn-line"><svg><use href="#line"/></svg>グループLINEに結果を送る</button>
+      <a class="later" style="color:var(--shu-2)">順位とみんなの答えを見る</a>
+    </div>
+    <p class="fine" style="text-align:center">結果だけシェアする　<u>X</u>・<u>コピー</u></p>
+  </div></div>
+  <div class="cap"><b>⑥ 已经在组里，之后每天答完</b>
+    金边卡片：<i>现在第 2 名（4 人中），还有 2 人没玩</i>。
+    <ul><li>绿色按钮 = 把今天成绩发到 LINE 群，提醒没玩的人</li><li>全员玩过后第二行换成「全員そろいました」（都到齐了）</li><li>组里仍只有自己时，这里换回 ① 的邀请卡片</li></ul></div>
+</div>
+
+<div class="shot">
+  <div class="phone"><div class="screen">
+    <div class="top">すごクイズ <small>たろうの組</small></div>
+    <div class="card">
+      <div class="tabs"><span class="tab">きょう</span><span class="tab on">きのう</span><span class="tab">三が日の合計</span></div>
+      <div class="ranks">
+        <div class="rank"><span>1</span><div>はなこ</div><b>31</b></div>
+        <div class="rank me"><span>2</span><div>たろう<em>あなた</em></div><b>27</b></div>
+        <div class="rank" style="opacity:.55"><span>–</span><div>おばあちゃん<em>お休み</em></div><b style="color:var(--soft)">0</b></div>
+      </div>
+      <p class="fine">きのうのお題は終わりました。順位と答えだけ見られます。</p>
+    </div>
+  </div></div>
+  <div class="cap"><b>⑦ 组页：按天看排名</b>
+    三个标签：今天 / 昨天 / 正月三天合计。
+    <ul><li>昨天的只能看，不能补答：「きのうのお題は終わりました」= 昨天的题已结束</li><li>没玩的那天显示「お休み」（休息），记 0 格；三天合计里照样累加</li></ul></div>
+</div>
+
+<div class="shot">
+  <div class="phone"><div class="screen dark">
+    <div class="hero">
+      <div class="badge">組</div>
+      <h1>「<em>山田家</em>」が<br>できました</h1>
+      <p>リンクを送ったら、先に遊んでOK。<br>仲間はあとから追いかけます。</p>
+      <button class="btn btn-line"><svg><use href="#line"/></svg>グループLINEに送る</button>
+      <div class="minis"><span class="mini"><i class="i-copy">⧉</i>リンクをコピー</span><span class="mini"><i class="i-more">↑</i>その他</span></div>
+      <span class="later">先に遊ぶ</span>
+    </div>
+  </div></div>
+  <div class="cap"><b>⑧ 另一条入口：还没答题就从导航「組で対戦」建组</b>
+    建完组全屏只做一件事。正文改过了：<i>发了链接你就可以先玩，伙伴之后来追</i>。
+    <ul><li>绿色大按钮 = 发到 LINE 群</li><li>「先に遊ぶ」= 我先玩，直接去答题</li><li>没发就离开的，答完后在结果页用 ① 的卡片再问一次</li></ul></div>
+</div>
+
+</div>
+</html>

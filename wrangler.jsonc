@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sugoquiz",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "src/server.ts",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "sugoquiz.com", "custom_domain": true },
+    { "pattern": "www.sugoquiz.com", "custom_domain": true }
+  ],
+  // Pages go through the Worker first (www → apex redirect); hashed bundles skip it.
+  "assets": { "binding": "ASSETS", "html_handling": "drop-trailing-slash", "run_worker_first": ["/*", "!/assets/*"] },
+  "observability": { "enabled": true },
+  // JUDGE_MODEL judges answers that are not on a question's list; JUDGE_DAILY_CAP is the most model calls in one day.
+  // OPENAI_API_KEY and IP_SALT are Worker secrets (.dev.vars on a developer's machine).
+  "vars": { "JUDGE_MODEL": "gpt-6-luna", "JUDGE_DAILY_CAP": "3000" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sugoquiz",
+      "database_id": "a8bc2857-08a8-4dc5-941c-33e8db639cf4",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
