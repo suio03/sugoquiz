@@ -489,3 +489,39 @@ body:has(.play) .mizuhiki { display: none; }
 .chal-won { border: 2px solid var(--kin); background: #fff8e4; }
 .card-tomorrow { padding: 20px 18px; }
 .card-tomorrow .tomorrow { border-top: 0; margin-top: 0; padding-top: 0; }
+
+/* What a player keeps from day to day: the rank (場所) and the long road (東海道五十三次). */
+.basho-rank { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.basho-rank b { font-weight: 900; font-size: 34px; line-height: 1.1; color: var(--shu); }
+.basho-rank span { font-size: 17px; font-weight: 900; color: var(--ai); font-variant-numeric: tabular-nums; }
+.bouts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 3px; }
+.bout { display: grid; justify-items: center; gap: 2px; font-size: 9.5px; font-weight: 700; color: var(--soft); }
+.bout i { width: 100%; aspect-ratio: 1; display: grid; place-items: center; border: 1.5px dashed var(--line); border-radius: 50%; font-style: normal; font-weight: 900; font-size: 12px; line-height: 1; color: var(--ai); }
+.bout-w i { border: 2px solid var(--shu); color: var(--shu); background: #fff6ef; }
+.bout-l i { border: 2px solid var(--ai); background: #eef1f8; }
+.bout-r i { border-style: solid; color: #b9ae97; font-size: 10px; }
+.bout-today i { box-shadow: 0 0 0 2.5px var(--kin); }
+.bout-today span { color: var(--shu-2); }
+.basho-today { display: grid; gap: 2px; font-weight: 700; font-size: 14.5px; }
+.basho-today b { color: var(--shu); font-weight: 900; margin-left: 4px; }
+.basho-outlook { font-weight: 900; font-size: 14.5px; color: var(--ai); background: #fff6e6; border-radius: 12px; padding: 8px 12px; }
+.card-journey h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.journey-no { font-size: 13px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; }
+.journey-bar { height: 12px; background: #efe7d3; border-radius: 6px; overflow: hidden; }
+.journey-bar i { display: block; height: 100%; min-width: 6px; background: linear-gradient(90deg, #ee7046, var(--shu)); border-radius: 6px; }
+.journey-next { font-size: 14.5px; font-weight: 700; }
+.journey-next b { color: var(--shu); font-weight: 900; }
+.me-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); text-decoration: none; color: rgba(255, 255, 255, 0.8); font-size: 12px; font-weight: 700; }
+.me-line b { color: var(--kin); font-weight: 900; font-size: 15px; margin-right: 5px; }
+.me-line em { flex: 1 0 100%; font-style: normal; color: #fff; }
+.page ol.ladder { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ladder li { padding: 4px 12px; border-radius: 999px; background: var(--paper); border: 2px solid #eee5d4; font-weight: 700; font-size: 13.5px; color: var(--soft); }
+.ladder li + li::before { content: '›'; margin: 0 8px 0 -4px; color: #c9bb9c; }
+.ladder .ladder-me { border-color: var(--shu); color: var(--shu); background: #fff6ef; font-weight: 900; }
+.page ol.stations { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.station { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border: 2px dashed var(--line); border-radius: 12px; font-size: 13.5px; font-weight: 700; color: #a99d85; min-width: 0; }
+.station i { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #efe7d3; font-style: normal; font-size: 10.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.station span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.station-on { border: 2px solid var(--shu); color: var(--shu); background: #fff6ef; }
+.station-on i { background: var(--shu); color: #fff; }
+.station-next { border-color: var(--kin); color: var(--ai); }

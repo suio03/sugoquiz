@@ -6,6 +6,7 @@ import type { Question } from './bank/types'
 import { judge } from './judge'
 import { handleChallenge } from './challenge'
 import { handleGroup, mineOf } from './groups'
+import { me } from './me'
 import { report } from './report'
 
 export type E = Env & { OPENAI_API_KEY?: string; IP_SALT?: string }
@@ -235,6 +236,7 @@ export async function handleApi(request: Request, env: E, url: URL): Promise<Res
   const route = `${request.method} ${url.pathname}`
   if (route === 'GET /api/today') return today(request, env)
   if (route === 'GET /api/result') return result(request, env, url)
+  if (route === 'GET /api/me') return me(request, env)
   if (route === 'GET /api/group') return handleGroup(request, env, url)
   if (route === 'GET /api/challenge' || route === 'GET /api/challenge/mine') return handleChallenge(request, env, url)
   if (request.method === 'POST') {

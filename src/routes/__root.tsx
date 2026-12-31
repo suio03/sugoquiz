@@ -75,6 +75,7 @@ function Shell({ children }: { children: ReactNode }) {
             <Link to="/">今日のお題</Link>
             <Link to="/kumi">組で対戦</Link>
             <Link to="/kako">これまでのお題</Link>
+            <Link to="/tabi">旅と番付</Link>
             <Link to="/asobikata">遊び方</Link>
             <Link to="/toukou">お題を投稿する</Link>
             <Link to="/oshirase">お知らせ</Link>

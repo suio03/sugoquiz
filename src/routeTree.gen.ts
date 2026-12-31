@@ -14,6 +14,7 @@ import { Route as AsobikataRouteImport } from './routes/asobikata'
 import { Route as OshiraseRouteImport } from './routes/oshirase'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TabiRouteImport } from './routes/tabi'
 import { Route as ToukouRouteImport } from './routes/toukou'
 import { Route as CIdRouteImport } from './routes/c.$id'
 import { Route as KakoIndexRouteImport } from './routes/kako.index'
@@ -44,6 +45,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TabiRoute = TabiRouteImport.update({
+  id: '/tabi',
+  path: '/tabi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToukouRoute = ToukouRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/oshirase': typeof OshiraseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tabi': typeof TabiRoute
   '/toukou': typeof ToukouRoute
   '/c/$id': typeof CIdRoute
   '/kako/$n': typeof KakoNRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/oshirase': typeof OshiraseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tabi': typeof TabiRoute
   '/toukou': typeof ToukouRoute
   '/c/$id': typeof CIdRoute
   '/kako/$n': typeof KakoNRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/oshirase': typeof OshiraseRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/tabi': typeof TabiRoute
   '/toukou': typeof ToukouRoute
   '/c/$id': typeof CIdRoute
   '/kako/$n': typeof KakoNRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/oshirase'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/tabi'
     | '/toukou'
     | '/c/$id'
     | '/kako/$n'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/oshirase'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/tabi'
     | '/toukou'
     | '/c/$id'
     | '/kako/$n'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/oshirase'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/tabi'
     | '/toukou'
     | '/c/$id'
     | '/kako/$n'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   OshiraseRoute: typeof OshiraseRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TabiRoute: typeof TabiRoute
   ToukouRoute: typeof ToukouRoute
   CIdRoute: typeof CIdRoute
   KakoNRoute: typeof KakoNRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tabi': {
+      id: '/tabi'
+      path: '/tabi'
+      fullPath: '/tabi'
+      preLoaderRoute: typeof TabiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/toukou': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   OshiraseRoute: OshiraseRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TabiRoute: TabiRoute,
   ToukouRoute: ToukouRoute,
   CIdRoute: CIdRoute,
   KakoNRoute: KakoNRoute,

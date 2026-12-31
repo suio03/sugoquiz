@@ -6,6 +6,8 @@ import { Board } from './Board'
 import type { Pad } from './MapBoard'
 import { Dice } from './Dice'
 import { ResultView } from './ResultView'
+import { MeLine } from './Progress'
+import type { Me } from '../lib/progress'
 
 type Shown = { q: number; display: string; dice: number; share: number; from: number }
 type Phase = 'load' | 'intro' | 'ask' | 'shown' | 'done' | 'error'
@@ -20,6 +22,8 @@ export function Game() {
   const [left, setLeft] = useState(SECONDS)
   const [miss, setMiss] = useState<{ text: string; why: 'wrong' | 'unknown'; sent: boolean } | null>(null)
   const [voted, setVoted] = useState(0)
+  // The long road and the rank of a player who has been here before, for the start card.
+  const [me, setMe] = useState<Me | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const composing = useRef({ on: false, endedAt: 0 })
   const play = useRef<HTMLDivElement>(null)
@@ -84,6 +88,7 @@ export function Game() {
         })
       })
       .catch(() => setPhase('error'))
+    api<Me>('/api/me').then(setMe).catch(() => {})
   }, [])
 
   const qi = today ? today.answers.findIndex((a) => a === null) : -1
@@ -205,6 +210,7 @@ export function Game() {
         <section className="card card-intro">
           <h1>{qi > 0 ? `${qi + 1}問目のつづきから` : <>答えが<em>たくさん</em>あるクイズで、すごろくを進めよう</>}</h1>
           <p className="lede">1日7問・1問{SECONDS}秒。ほかの人が答えない正解ほど、大きく進めます</p>
+          {me && <MeLine me={me} />}
           <button className="btn btn-main" onClick={start}>{qi > 0 ? 'つづきから' : 'はじめる'}</button>
           <div className="intro-foot">
             <details className="how">

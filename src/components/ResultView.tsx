@@ -4,6 +4,8 @@ import { GOAL, PIECES, SITE, STOP_AT, TAIKAI, banzuke, dateLabel, dayLabel, grou
 import { api, finishedDays, inAppBrowser, markFinished, streakAt, track } from '../lib/client'
 import { ChallengeCard } from './ChallengeCard'
 import { Dice } from './Dice'
+import { BashoCard, JourneyCard } from './Progress'
+import type { Me } from '../lib/progress'
 import Share, { Kinds, ShareIcon, copyText, lineHref, tagged, useSheet } from './Share'
 
 const pct = (share: number) => (share >= 0.1 ? `${Math.round(share * 100)}%` : share >= 0.01 ? `${Number((share * 100).toFixed(1))}%` : '1%未満')
@@ -207,6 +209,8 @@ function RankCard({ today, g, more }: { today: Today; g: GroupView; more: MyGrou
 export function ResultView({ today }: { today: Today }) {
   const [res, setRes] = useState<Result | null>(null)
   const [days, setDays] = useState<number[]>([])
+  // The long road and the rank, with today's game in them. The days it lists replace the browser's own once it arrives.
+  const [me, setMe] = useState<Me | null>(null)
   // The first group with someone else in it, as it stands now (the player's own score is in it).
   const [group, setGroup] = useState<GroupView | null>(null)
   // undefined while loading; null when every question was passed and there is nothing to send.
@@ -221,6 +225,7 @@ export function ResultView({ today }: { today: Today }) {
   useEffect(() => {
     setDays(markFinished(today.day))
     api<Result>(`/api/result?day=${today.day}`).then(setRes).catch(() => {})
+    api<Me>('/api/me').then((m) => { setMe(m); if (m.days.length) setDays(m.days) }).catch(() => {})
     api<MyChallenge | null>(`/api/challenge/mine?day=${today.day}`).then(setChallenge).catch(() => setChallenge(null))
     if (shared) api<GroupView>(`/api/group?id=${shared.id}`).then(setGroup).catch(() => {})
   }, [today.day, shared?.id])
@@ -266,6 +271,14 @@ export function ResultView({ today }: { today: Today }) {
         結果だけシェアする
         <Share text={text} url={SITE} event="Share" from="result" copyLabel="コピー" x noIg hashtag />
       </div>
+
+      {/* What today added to: the reasons to come back tomorrow. */}
+      {me && me.days.length > 0 && (
+        <>
+          <BashoCard me={me} fresh={me.days.includes(today.day)} />
+          <JourneyCard me={me} link />
+        </>
+      )}
 
       <section className="card card-result card-tomorrow">
         <Tomorrow day={today.day} />
