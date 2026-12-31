@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { GOAL, PIECES, SITE, STOP_AT, TAIKAI, banzuke, dateLabel, dayLabel, groupResultText, inviteText, omikuji, oneIn, routeOf, shareText, standing, stopIndex, untilNext, type GroupView, type MyGroup, type Result, type Today } from '../lib/game'
-import { api, finishedDays, markFinished, streakAt, track } from '../lib/client'
+import { GOAL, PIECES, SITE, STOP_AT, TAIKAI, banzuke, dateLabel, dayLabel, groupResultText, inviteText, omikuji, oneIn, routeOf, shareText, standing, stopIndex, untilNext, type GroupView, type MyChallenge, type MyGroup, type Result, type Today } from '../lib/game'
+import { api, finishedDays, inAppBrowser, markFinished, streakAt, track } from '../lib/client'
+import { ChallengeCard } from './ChallengeCard'
 import { Dice } from './Dice'
 import Share, { Kinds, ShareIcon, copyText, lineHref, tagged, useSheet } from './Share'
 
@@ -22,7 +23,7 @@ function Countdown() {
 }
 
 /**
- * What waits tomorrow, on the result card itself: the next road, the time left, and the three-day tournament while it
+ * What waits tomorrow, under the share cards: the next road, the time left, and the three-day tournament while it
  * is ahead or on. A player who has just finished has no other reason to come back.
  */
 function Tomorrow({ day }: { day: number }) {
@@ -94,8 +95,9 @@ function InviteCard({ today, first }: { today: Today; first: MyGroup | null }) {
     if (busy) return
     setBusy(true)
     setNote('')
-    // Opened before the group is made: browsers only let a tap open a window, not what comes after waiting.
-    const w = group ? null : window.open('', '_blank')
+    // Opened before the group is made: browsers only let a tap open a window, not what comes after waiting. Inside an
+    // app's own browser an empty window goes nowhere (LINE recorded no invitation at all): there this tab goes to LINE.
+    const w = group || inAppBrowser() ? null : window.open('', '_blank')
     try {
       const g = await ensure()
       const href = lineHref(text, tagged(linkOf(g.id), 'line'))
@@ -207,6 +209,8 @@ export function ResultView({ today }: { today: Today }) {
   const [days, setDays] = useState<number[]>([])
   // The first group with someone else in it, as it stands now (the player's own score is in it).
   const [group, setGroup] = useState<GroupView | null>(null)
+  // undefined while loading; null when every question was passed and there is nothing to send.
+  const [challenge, setChallenge] = useState<MyChallenge | null>()
   const shared = today.groups.find((x) => x.count > 1)
   const route = routeOf(today.day)
   const dice = today.answers.map((a) => a?.d ?? 0)
@@ -217,6 +221,7 @@ export function ResultView({ today }: { today: Today }) {
   useEffect(() => {
     setDays(markFinished(today.day))
     api<Result>(`/api/result?day=${today.day}`).then(setRes).catch(() => {})
+    api<MyChallenge | null>(`/api/challenge/mine?day=${today.day}`).then(setChallenge).catch(() => setChallenge(null))
     if (shared) api<GroupView>(`/api/group?id=${shared.id}`).then(setGroup).catch(() => {})
   }, [today.day, shared?.id])
 
@@ -227,6 +232,8 @@ export function ResultView({ today }: { today: Today }) {
   }
   const streak = streakAt(days.length ? days : finishedDays(), today.day)
   const week = Array.from({ length: 7 }, (_, i) => today.day - 6 + i)
+
+  const invite = <InviteCard today={today} first={today.groups[0] ?? null} />
 
   return (
     <div className="game result">
@@ -241,10 +248,10 @@ export function ResultView({ today }: { today: Today }) {
             <Dice key={i} n={d} size={34} />
           ))}
         </div>
-        <Tomorrow day={today.day} />
       </section>
 
-      {/* Asking to invite comes before everything else: right after a game is when a player wants someone to beat. */}
+      {/* Asking comes before everything else, right after the score. One question is a smaller thing to ask of a friend than a group. */}
+      {challenge !== null && <ChallengeCard c={challenge} />}
       {shared ? (
         group ? <RankCard today={today} g={group} more={today.groups.filter((x) => x.id !== group.id)} /> : (
           <section className="card card-kumi center">
@@ -253,12 +260,16 @@ export function ResultView({ today }: { today: Today }) {
           </section>
         )
       ) : (
-        <InviteCard today={today} first={today.groups[0] ?? null} />
+        challenge === null && invite
       )}
       <div className="only-result">
         結果だけシェアする
         <Share text={text} url={SITE} event="Share" from="result" copyLabel="コピー" x noIg hashtag />
       </div>
+
+      <section className="card card-result card-tomorrow">
+        <Tomorrow day={today.day} />
+      </section>
 
       <section className="card card-result card-slips">
         <div className="slips">
@@ -277,6 +288,8 @@ export function ResultView({ today }: { today: Today }) {
           )}
         </div>
       </section>
+
+      {!shared && challenge && invite}
 
       <section className="card">
         <h2>御朱印帳</h2>

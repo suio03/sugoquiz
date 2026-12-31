@@ -4,6 +4,7 @@ import { norm } from '../lib/norm'
 import { editionOf, findAnswer, questionsOf, shareOf } from './bank'
 import type { Question } from './bank/types'
 import { judge } from './judge'
+import { handleChallenge } from './challenge'
 import { handleGroup, mineOf } from './groups'
 import { report } from './report'
 
@@ -33,17 +34,17 @@ export async function allow(db: D1Database, key: string, max: number) {
   return (r?.n ?? 1) <= max
 }
 
-type Play = { answers: Slot[]; total: number; done: boolean; edition: number }
-async function playOf(db: D1Database, day: number, pid: string): Promise<Play | null> {
+export type Play = { answers: Slot[]; total: number; done: boolean; edition: number }
+export async function playOf(db: D1Database, day: number, pid: string): Promise<Play | null> {
   const r = await db.prepare('SELECT answers, total, done, edition FROM plays WHERE day = ? AND pid = ?').bind(day, pid).first<{ answers: string; total: number; done: number; edition: number }>()
   return r ? { answers: JSON.parse(r.answers), total: r.total, done: !!r.done, edition: r.edition } : null
 }
 /** The edition a page not yet in a game was showing. A page opened before editions existed sends none: the first. */
 const shownEdition = (day: number, v: unknown) => (v === editionOf(day) ? editionOf(day) : 1)
-const empty = (): Slot[] => Array.from({ length: QUESTIONS }, () => null)
+export const empty = (): Slot[] => Array.from({ length: QUESTIONS }, () => null)
 
 /** How many players gave each answer to a question; '' is everyone who finished it. */
-async function tallyOf(db: D1Database, qid: string) {
+export async function tallyOf(db: D1Database, qid: string) {
   const { results } = await db.prepare('SELECT ans, n FROM tally WHERE qid = ?').bind(qid).all<{ ans: string; n: number }>()
   const m = new Map(results.map((r) => [r.ans, r.n]))
   return { counts: m, total: m.get('') ?? 0 }
@@ -70,7 +71,7 @@ async function today(request: Request, env: E) {
 }
 
 /** What a typed text counts as: a listed answer, an answer judged before, or one the model judges now. */
-async function resolve(request: Request, env: E, q: Question, text: string): Promise<{ display: string } | { why: 'wrong' | 'unknown' }> {
+export async function resolve(request: Request, env: E, q: Question, text: string): Promise<{ display: string } | { why: 'wrong' | 'unknown' }> {
   const listed = findAnswer(q, text)
   if (listed) return { display: listed }
   if (q.closed) return { why: 'wrong' }
@@ -133,6 +134,8 @@ async function answer(request: Request, env: E) {
     slot = { a: r.display, d: diceOf(share), raw: text }
   }
 
+  // An answer brought in from a challenge does not count as having started the game.
+  const first = play.answers.every((a) => !a || a.c)
   play.answers[qi] = slot
   play.total += slot.d
   play.done = play.answers.every((a) => a !== null)
@@ -144,7 +147,7 @@ async function answer(request: Request, env: E) {
     env.DB.prepare(up).bind(q.id, ''),
     ...(slot.a ? [env.DB.prepare(up).bind(q.id, slot.a)] : []),
   ])
-  if (qi === 0) report(request, pid, 'Server Start', { day })
+  if (first) report(request, pid, 'Server Start', { day })
   if (play.done) report(request, pid, 'Server Finish', { day, total: play.total })
   const res: AnswerRes = { ok: true, display: slot.a ?? '', dice: slot.d, share, total: play.total, done: play.done, answers: play.answers }
   return json(res, setCookie ? { headers: { 'set-cookie': setCookie } } : {})
@@ -233,6 +236,7 @@ export async function handleApi(request: Request, env: E, url: URL): Promise<Res
   if (route === 'GET /api/today') return today(request, env)
   if (route === 'GET /api/result') return result(request, env, url)
   if (route === 'GET /api/group') return handleGroup(request, env, url)
+  if (route === 'GET /api/challenge' || route === 'GET /api/challenge/mine') return handleChallenge(request, env, url)
   if (request.method === 'POST') {
     // Posts come only from the site's own pages.
     const origin = request.headers.get('origin')
@@ -241,6 +245,7 @@ export async function handleApi(request: Request, env: E, url: URL): Promise<Res
     if (url.pathname === '/api/vote') return vote(request, env)
     if (url.pathname === '/api/appeal') return appeal(request, env)
     if (url.pathname === '/api/suggest') return suggest(request, env)
+    if (url.pathname.startsWith('/api/challenge/')) return handleChallenge(request, env, url)
     if (url.pathname.startsWith('/api/group/')) return handleGroup(request, env, url)
   }
   return fail(404, 'not found')

@@ -7,7 +7,7 @@ import type { Pad } from './MapBoard'
 import { Dice } from './Dice'
 import { ResultView } from './ResultView'
 
-type Shown = { display: string; dice: number; share: number; from: number }
+type Shown = { q: number; display: string; dice: number; share: number; from: number }
 type Phase = 'load' | 'intro' | 'ask' | 'shown' | 'done' | 'error'
 
 export function Game() {
@@ -64,8 +64,9 @@ export function Game() {
         setToday(t)
         setPos(t.total)
         // A visitor sent from the New Year card site has already tried a question there: no second tap to begin.
-        const fresh = !t.done && t.total === 0 && t.answers.every((a) => !a)
-        const sent = /[?&]utm_source=akeomepost(&|$)/.test(location.search)
+        const fresh = !t.done && t.answers.every((a) => !a || a.c)
+        // Nor does one who answered a friend's challenge and tapped on to the rest of the questions.
+        const sent = /[?&](utm_source=akeomepost|from=c)(&|$)/.test(location.search)
         if (!fresh || !sent) return setPhase(t.done ? 'done' : 'intro')
         const begin = () => {
           setLeft(SECONDS)
@@ -97,7 +98,7 @@ export function Game() {
       try {
         const r = await api<AnswerRes>('/api/answer', { day: today.day, edition: today.edition, q: qi, text: typed, pass })
         if (r.ok) {
-          setShown({ display: r.display, dice: r.dice, share: r.share, from: today.total })
+          setShown({ q: qi, display: r.display, dice: r.dice, share: r.share, from: today.total })
           setToday({ ...today, answers: r.answers, total: r.total, done: r.done })
           setText('')
           setMiss(null)
@@ -150,7 +151,7 @@ export function Game() {
     setLeft(SECONDS)
     setMiss(null)
     setPhase('ask')
-    if (qi === 0) track('Start')
+    if (today.answers.every((a) => !a || a.c)) track('Start')
     setTimeout(() => input.current?.focus(), 30)
   }
   const appeal = () => {
@@ -161,7 +162,7 @@ export function Game() {
   }
   const vote = (v: number) => {
     setVoted(v)
-    void api('/api/vote', { day: today.day, q: (qi < 0 ? QUESTIONS : qi) - 1, v }).catch(() => {})
+    void api('/api/vote', { day: today.day, q: shown?.q, v }).catch(() => {})
   }
 
   const q = qi >= 0 ? today.questions[qi] : null
@@ -279,7 +280,7 @@ export function Game() {
 
       {phase === 'shown' && shown && (
         <section className={`card card-shown tier-${shown.dice}`}>
-          <p className="eyebrow">第{(qi < 0 ? QUESTIONS : qi)}問・{today.questions[(qi < 0 ? QUESTIONS : qi) - 1].subject}</p>
+          <p className="eyebrow">第{shown.q + 1}問・{today.questions[shown.q].subject}</p>
           {shown.dice > 0 ? (
             <div className="roll">
               <Dice n={shown.dice} size={64} />

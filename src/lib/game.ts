@@ -106,7 +106,8 @@ export const SUBJECTS = ['暮らし', '地理', 'エンタメ', '歴史', 'ス�
 export const PREFS = '北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県 海外'.split(' ')
 
 // What the API sends.
-export type Slot = { a: string | null; d: number; raw: string } | null
+/** c: 1 when the answer came from a friend's challenge, not from the game itself. */
+export type Slot = { a: string | null; d: number; raw: string; c?: 1 } | null
 export type TodayQ = { subject: string; text: string; note: string }
 /** edition: which set of the day's questions this is; the server needs it back with the first answer. */
 export type Today = { day: number; edition: number; questions: TodayQ[]; answers: Slot[]; total: number; done: boolean; players: number; groups: MyGroup[]; rivals: Rival[]; piece: string | null }
@@ -141,6 +142,24 @@ export function standing(members: Member[]) {
   const me = members.find((m) => m.me)
   return { rank: me ? 1 + members.filter((m) => m.total > me.total).length : 0, count: members.length, waiting: members.filter((m) => !m.done).length }
 }
+/** 挑戦状: one question sent to a friend. The page has the question; the sender's answer comes only after the friend's own. */
+export type ChallengeQ = { day: number; edition: number; q: number; subject: string; text: string; note: string; share: number }
+export type MyChallenge = { id: string; text: string; ans: string; share: number; replies: number; beaten: number }
+export type ChallengeRes = {
+  ans: string | null; share: number | null; theirs: string; theirShare: number
+  /** From the friend's side. draw: two different answers, equally rare. */
+  res: 'win' | 'lose' | 'same' | 'draw'
+  /** The friend's own link for the same question; null after giving up. */
+  next: string | null
+  /** Questions of today's game the friend has not answered yet. */
+  left: number
+}
+export type Challenge = { owner: boolean; result: ChallengeRes | null; replies: number; beaten: number }
+/** How rare the sender's answer is, in the sender's words. A common answer is not something to boast of. */
+const boast = (share: number) =>
+  share >= 0.15 ? '私とちがう答え、出せる？' : share < 0.001 ? '私の答えは1000人に1人もいなかったよ。もっとレアな答え、出せる？' : `私の答えは${oneIn(share)}だったよ。もっとレアな答え、出せる？`
+export const challengeText = (question: string, share: number) => `📜 1問だけ挑戦状！\n「${question}」\n${boast(share)}`
+
 /** The words of an invitation to play against the sender. */
 export const inviteText = (total: number | null) =>
   total ? `🎲 すごクイズで${total}マス進んだよ。同じ7問で勝負しよう！こえられる？` : '🎲 すごクイズで勝負しよう！毎日7問、答えがたくさんあるすごろくクイズだよ'

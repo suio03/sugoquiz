@@ -68,7 +68,7 @@ export function watchErrors() {
   const send = (msg: string, at: string) => {
     // A browser notice, not a failure: layout simply took one more frame. 'Script error.' is another site's script, with nothing to read. 'Java object is gone' is Instagram's own script on Android.
     if (/ResizeObserver loop|^Script error\.?$|Java object is gone/.test(msg)) return
-    if (left-- > 0) track('Client Error', { msg: msg.slice(0, 120), at: at.slice(0, 80), path: location.pathname.replace(/\/kumi\/[a-z0-9]+/, '/kumi/:id') })
+    if (left-- > 0) track('Client Error', { msg: msg.slice(0, 120), at: at.slice(0, 80), path: location.pathname.replace(/\/(kumi|c)\/[a-z0-9]+/, '/$1/:id') })
   }
   window.addEventListener('error', (e) => send(e.message || 'error', `${(e.filename || '').split('/').pop()}:${e.lineno}`))
   window.addEventListener('unhandledrejection', (e) => send(String((e.reason as Error)?.message ?? e.reason), 'promise'))

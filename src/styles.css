@@ -439,7 +439,7 @@ body:has(.play) .mizuhiki { display: none; }
 .invite-name:focus { outline: 3px solid var(--kin); outline-offset: 1px; }
 .card-solo { background: #fff3ec; box-shadow: 0 0 0 2px #f3c3b1, 0 6px 0 var(--edge), 0 24px 40px rgba(5, 10, 25, 0.38) !important; }
 .card-solo h2 { color: var(--shu-2); }
-.only-result { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; color: var(--soft); font-size: 12.5px; }
+.only-result { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; color: #c9d3ea; font-size: 12.5px; }
 .only-result .send { width: auto; }
 .only-result .mini { flex: none; min-height: 34px; font-size: 12px; }
 .only-result .send-note { position: absolute; left: 16px; right: 16px; margin-top: 44px; }
@@ -469,3 +469,23 @@ body:has(.play) .mizuhiki { display: none; }
   .send-bar .btn { min-height: 48px; font-size: 15px; }
   .has-bar { padding-bottom: 84px; }
 }
+
+/* 1問だけ挑戦状 */
+.chal { padding-top: 24px; padding-bottom: 40px; }
+.card-chal { gap: 14px; }
+.card-chal.center { text-align: center; justify-items: center; }
+.card-chal.center .eyebrow { justify-content: center; }
+.card-chal[aria-busy] { min-height: 330px; align-content: center; }
+.card-chal h2 { font-size: 21px; line-height: 1.5; }
+.card-chal h2 em { font-style: normal; color: var(--shu); }
+.chal-q { font-weight: 700; color: var(--ai); }
+.chal-count { font-size: 14px; font-weight: 700; color: var(--ai); }
+.chal-count b { color: var(--shu-2); }
+.chal-head { font-size: 28px; color: var(--shu); }
+.chal-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.chal-one { grid-template-columns: 1fr; }
+.chal-side { display: grid; gap: 4px; align-content: start; padding: 14px 10px; border: 2px dashed #e6dac3; border-radius: 16px; background: #fff; }
+.chal-side b { font-size: 21px; line-height: 1.35; color: var(--ai); overflow-wrap: anywhere; }
+.chal-won { border: 2px solid var(--kin); background: #fff8e4; }
+.card-tomorrow { padding: 20px 18px; }
+.card-tomorrow .tomorrow { border-top: 0; margin-top: 0; padding-top: 0; }
