@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { GOAL, PIECES, SITE, STOP_AT, TAIKAI, banzuke, dateLabel, dayLabel, groupResultText, inviteText, omikuji, oneIn, routeOf, shareText, standing, stopIndex, untilNext, type GroupView, type MyChallenge, type MyGroup, type Result, type Today } from '../lib/game'
+import { GOAL, PIECES, SITE, STOP_AT, TAIKAI, dateLabel, dayLabel, groupResultText, inviteText, omikuji, oneIn, routeOf, shareText, standing, stopIndex, untilNext, type GroupView, type MyChallenge, type MyGroup, type Result, type Today } from '../lib/game'
 import { api, finishedDays, inAppBrowser, markFinished, streakAt, track } from '../lib/client'
 import { ChallengeCard } from './ChallengeCard'
 import { Dice } from './Dice'
@@ -294,8 +294,8 @@ export function ResultView({ today }: { today: Today }) {
           </div>
           {res && res.players >= 20 && (
             <div className="slip">
-              <span className="slip-label">本日の番付</span>
-              <b>{banzuke(res.ahead)}</b>
+              <span className="slip-label">本日の順位</span>
+              <b>上位{Math.max(1, 100 - Math.round(res.ahead * 100))}%</b>
               <span className="fine">{res.players}人中、{Math.round(res.ahead * 100)}%の人より先へ</span>
             </div>
           )}
