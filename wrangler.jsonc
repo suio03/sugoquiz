@@ -14,7 +14,7 @@
   "observability": { "enabled": true },
   // JUDGE_MODEL judges answers that are not on a question's list; JUDGE_DAILY_CAP is the most model calls in one day.
   // OPENAI_API_KEY and IP_SALT are Worker secrets (.dev.vars on a developer's machine).
-  "vars": { "JUDGE_MODEL": "gpt-6-luna", "JUDGE_DAILY_CAP": "3000" },
+  "vars": { "JUDGE_MODEL": "gpt-6-luna", "JUDGE_DAILY_CAP": "10000" },
   "d1_databases": [
     {
       "binding": "DB",
