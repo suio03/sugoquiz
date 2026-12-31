@@ -6,7 +6,7 @@ import Share from './Share'
 export const challengeUrl = (id: string) => `${location.origin}/c/${id}`
 
 /**
- * On the result page: the player's rarest answer, sent to a friend as a single question. The link is made before the
+ * On the result page: one of the player's rarer answers, sent to a friend as a single question. The link is made before the
  * card shows, so a tap on LINE leaves at once.
  */
 export function ChallengeCard({ c }: { c: MyChallenge | undefined }) {

@@ -31,7 +31,11 @@ export async function preview(db: D1Database, id: string) {
   return { day: c.day, edition: c.edition, q: c.qi, subject: q.subject, text: q.text, note: q.note, share: shareOf(q, c.ans, counts.get(c.ans) ?? 0, total) }
 }
 
-/** The rarest answer of a finished game, as a challenge ready to send: the link must exist before the button is tapped. */
+/** Shares of about 1 in 10 to 1 in 30: rare enough to boast of, and a friend can still beat it. */
+const FAIR = { min: 1 / 30, max: 1 / 10 }
+const fair = (share: number) => share >= FAIR.min && share <= FAIR.max
+
+/** The rarest fair answer of a finished game (the rarest of all when none is fair), as a challenge ready to send: the link must exist before the button is tapped. */
 async function mine(request: Request, env: E, url: URL) {
   const { pid } = player(request)
   const day = Number(url.searchParams.get('day'))
@@ -43,10 +47,10 @@ async function mine(request: Request, env: E, url: URL) {
     if (!ans) continue
     const { counts, total } = await tallyOf(env.DB, q.id)
     const share = shareOf(q, ans, counts.get(ans) ?? 0, total)
-    if (!best || share < best.share) best = { qi, ans, share }
+    if (!best || (fair(share) === fair(best.share) ? share < best.share : fair(share))) best = { qi, ans, share }
   }
   if (!best) return json(null)
-  // A challenge that friends have answered stays the one shown, even when another answer has become rarer since.
+  // A challenge that friends have answered stays the one shown, even when another answer would be picked by now.
   const kept = await env.DB.prepare('SELECT id, qi, ans FROM challenges WHERE pid = ? AND day = ? AND edition = ? AND id IN (SELECT cid FROM challenge_replies) ORDER BY created_at DESC LIMIT 1').bind(pid, day, play.edition).first<{ id: string; qi: number; ans: string }>()
   if (kept) best = { qi: kept.qi, ans: kept.ans, share: (await preview(env.DB, kept.id))!.share }
   const id = kept?.id ?? (await ensure(env.DB, pid, { day, edition: play.edition, qi: best.qi, ans: best.ans }))
