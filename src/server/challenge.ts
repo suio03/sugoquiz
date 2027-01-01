@@ -2,6 +2,7 @@
 import { QUESTIONS, dayOf, diceOf, oneIn, type Challenge, type ChallengeRes, type MyChallenge, type Slot } from '../lib/game'
 import { editionOf, questionsOf, shareOf } from './bank'
 import { empty, fail, json, playOf, player, resolve, tallyOf, type E, type Play } from './api'
+import { gather, sharedGroup } from './groups'
 import { report } from './report'
 
 type Row = { id: string; pid: string; day: number; edition: number; qi: number; ans: string }
@@ -73,6 +74,13 @@ async function settle(request: Request, db: D1Database, c: Row, pid: string, ans
     report(request, pid, 'Server Challenge Answer', { res: ans ? res : 'pass', fresh: before ? 0 : 1 })
   }
   const today = dayOf(Date.now())
+  // Today's question: the friend can play the rest of today against the sender. Only the sender's squares are told here;
+  // the answers come after the friend has asked to play against them and finished.
+  let vs: ChallengeRes['vs'] = null
+  if (c.day === today) {
+    const theirs = await playOf(db, c.day, c.pid)
+    vs = { total: theirs?.total ?? 0, done: !!theirs?.done, group: await sharedGroup(db, c.pid, pid) }
+  }
   return {
     ans,
     share,
@@ -81,6 +89,7 @@ async function settle(request: Request, db: D1Database, c: Row, pid: string, ans
     res,
     next: ans ? await ensure(db, pid, { day: c.day, edition: c.edition, qi: c.qi, ans }) : null,
     left: c.day === today && play ? play.answers.filter((a) => a === null).length : QUESTIONS,
+    vs,
   }
 }
 
@@ -140,8 +149,26 @@ async function answer(request: Request, env: E) {
   return json({ ok: true, result: await settle(request, env.DB, c, pid, r.display, play) }, init)
 }
 
+/** A friend who has answered asks to play against the sender: the two are put in one group. */
+async function versus(request: Request, env: E) {
+  const { pid, setCookie } = player(request)
+  const b = (await request.json().catch(() => null)) as { id?: unknown; name?: unknown; piece?: unknown } | null
+  const c = await rowOf(env.DB, b?.id)
+  if (!c || c.pid === pid) return fail(404, 'この挑戦状は見つかりませんでした')
+  // Only someone who has seen the result: they answered the challenge, or met its question in their own game.
+  let said = setCookie ? null : await env.DB.prepare('SELECT 1 AS x FROM challenge_replies WHERE cid = ? AND pid = ?').bind(c.id, pid).first()
+  if (!said && !setCookie) {
+    const play = await playOf(env.DB, c.day, pid)
+    said = play?.edition === c.edition && play.answers[c.qi] ? { x: 1 } : null
+  }
+  if (!said) return fail(403, '先に挑戦状に答えてください')
+  const g = await gather(request, env, c.pid, pid, b)
+  return 'error' in g ? fail(400, g.error) : json(g)
+}
+
 export async function handleChallenge(request: Request, env: E, url: URL): Promise<Response> {
   if (request.method === 'GET') return url.pathname === '/api/challenge/mine' ? mine(request, env, url) : view(request, env, url)
   if (url.pathname === '/api/challenge/answer') return answer(request, env)
+  if (url.pathname === '/api/challenge/vs') return versus(request, env)
   return fail(404, 'not found')
 }

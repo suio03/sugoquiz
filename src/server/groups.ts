@@ -30,6 +30,52 @@ export async function mineOf(db: D1Database, day: number, pid: string): Promise<
   return { groups: groups.map(({ id, name, count }) => ({ id, name, count })), rivals: others.map(({ name, piece, total }) => ({ name, piece, total })), piece: groups[0].piece }
 }
 
+/** The group two players are both in, if any. */
+export const sharedGroup = async (db: D1Database, a: string, b: string) =>
+  (await db.prepare('SELECT x.gid FROM members x JOIN members y ON y.gid = x.gid WHERE x.pid = ? AND y.pid = ? ORDER BY x.joined_at LIMIT 1').bind(a, b).first<{ gid: string }>())?.gid ?? null
+
+const HOST = '出題者'
+const GUEST = '挑戦者'
+
+/**
+ * Puts `guest`, who answered a 挑戦状 of `host` and asked to play against them, in a group with `host`. The friends who
+ * answer one player's challenges gather in one group: a group of the host's own with nobody else in it yet, or one made
+ * here. A group the host shares with other people is never used: those people did not ask for a stranger.
+ */
+export async function gather(request: Request, env: E, host: string, guest: string, b: { name?: unknown; piece?: unknown } | null): Promise<{ id: string } | { error: string }> {
+  const db = env.DB
+  const both = await sharedGroup(db, host, guest)
+  if (both) return { id: both }
+  if (!(await allow(db, `join:${await ipHash(request, env)}:${Math.floor(Date.now() / 3600000)}`, 30))) return { error: 'しばらくしてからお試しください' }
+  const mine = await db.prepare('SELECT COUNT(*) AS c FROM members WHERE pid = ?').bind(guest).first<{ c: number }>()
+  if ((mine?.c ?? 0) >= MAX_GROUPS) return { error: `入れる組は${MAX_GROUPS}つまでです` }
+  const now = Date.now()
+  const size = '(SELECT COUNT(*) FROM members x WHERE x.gid = g.id)'
+  let gid = (
+    await db
+      .prepare(`SELECT g.id FROM groups g JOIN members m ON m.gid = g.id AND m.pid = g.owner WHERE g.owner = ?1 AND ((g.via = 'challenge' AND ${size} < ?2) OR ${size} = 1) ORDER BY COALESCE(g.via = 'challenge', 0) DESC, g.created_at LIMIT 1`)
+      .bind(host, MAX_MEMBERS)
+      .first<{ id: string }>()
+  )?.id
+  if (!gid) {
+    // The host is in it under the name and piece of their latest group, or a stand-in.
+    const was = await db.prepare('SELECT name, piece FROM members WHERE pid = ? ORDER BY joined_at DESC LIMIT 1').bind(host).first<{ name: string; piece: string }>()
+    gid = newId()
+    await db.batch([
+      db.prepare("INSERT INTO groups (id, name, owner, created_at, via) VALUES (?, 'みんなの組', ?, ?, 'challenge')").bind(gid, host, now),
+      db.prepare('INSERT INTO members (gid, pid, name, piece, joined_at) VALUES (?, ?, ?, ?, ?)').bind(gid, host, was?.name ?? HOST, was?.piece ?? PIECES[0], now - 1), // listed before the friend
+    ])
+  }
+  const { results: there } = await db.prepare('SELECT name FROM members WHERE gid = ?').bind(gid).all<{ name: string }>()
+  // Stand-in names are numbered from the second on, so two friends without names can be told apart.
+  const stand = there.filter((m) => m.name.startsWith(GUEST)).length
+  const name = clean(b?.name, 10) || (stand ? `${GUEST}${stand + 1}` : GUEST)
+  const piece = (PIECES as readonly string[]).includes(b?.piece as string) ? (b!.piece as string) : PIECES[there.length % PIECES.length]
+  await db.prepare('INSERT OR IGNORE INTO members (gid, pid, name, piece, joined_at) VALUES (?, ?, ?, ?, ?)').bind(gid, guest, name, piece, now).run()
+  report(request, guest, 'Server Group Join', { via: 'challenge' })
+  return { id: gid }
+}
+
 async function view(request: Request, env: E, url: URL) {
   const { pid } = player(request)
   const id = url.searchParams.get('id') ?? ''

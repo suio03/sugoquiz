@@ -153,6 +153,8 @@ export type ChallengeRes = {
   next: string | null
   /** Questions of today's game the friend has not answered yet. */
   left: number
+  /** For today's question: how far the sender has gone today, and the group the two are both in (null until the friend asks to play against them). */
+  vs: { total: number; done: boolean; group: string | null } | null
 }
 export type Challenge = { owner: boolean; result: ChallengeRes | null; replies: number; beaten: number }
 /** How rare the sender's answer is, in the sender's words. A common answer is not something to boast of. */

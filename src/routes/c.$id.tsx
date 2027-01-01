@@ -39,6 +39,7 @@ function Page() {
   const [state, setState] = useState<Challenge | null>(null)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
   const [miss, setMiss] = useState<{ text: string; why: 'wrong' | 'unknown' | 'net'; sent: boolean } | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const composing = useRef({ on: false, endedAt: 0 })
@@ -75,6 +76,24 @@ function Page() {
       setMiss({ text: typed, why: 'net', sent: false })
     }
     setBusy(false)
+  }
+  /** Plays the rest of today against the sender: the two join one group, which is where their answers are compared. */
+  const versus = async (left: number) => {
+    if (busy) return
+    setBusy(true)
+    setNote('')
+    try {
+      let name = ''
+      let piece = ''
+      try { name = localStorage.getItem('sq_name') ?? ''; piece = localStorage.getItem('sq_piece') ?? '' } catch {}
+      const g = await api<{ id: string }>('/api/challenge/vs', { id, name, piece })
+      track('Group Join', { via: 'challenge' })
+      track('Challenge Play', { left, vs: 'join' })
+      location.href = left > 0 ? '/?from=c' : `/kumi/${g.id}`
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : '送信できませんでした')
+      setBusy(false)
+    }
   }
   const appeal = () => {
     if (!miss || miss.sent) return
@@ -121,10 +140,31 @@ function Page() {
           {r.next && r.share !== null && (
             <Share text={challengeText(c.text, r.share)} url={challengeUrl(r.next)} event="Challenge Sent" from="challenge" lineLabel="自分も挑戦状を送る" copyLabel="コピー" />
           )}
-          <a className="btn btn-main" href={r.left > 0 ? '/?from=c' : '/'} onClick={() => track('Challenge Play', { left: r.left })}>
-            {r.left === 0 ? '今日の結果を見る' : r.left < 7 ? `残りの${r.left}問も遊ぶ` : '今日の7問を遊ぶ'}
-          </a>
-          {r.left > 0 && <p className="fine">レアな答えほどコマが進む、毎日7問のすごろくクイズです</p>}
+          {r.vs?.group ? (
+            // Already in a group with the sender: nothing to agree to.
+            <a className="btn btn-main" href={r.left > 0 ? '/?from=c' : `/kumi/${r.vs.group}`} onClick={() => track('Challenge Play', { left: r.left, vs: 'in' })}>
+              {r.left === 0 ? '相手との順位を見る' : r.left < 7 ? `残りの${r.left}問で勝負する` : '今日の7問で勝負する'}
+            </a>
+          ) : r.vs ? (
+            <>
+              <p className="chal-count">{r.vs.done ? <>相手は今日の7問で <b>{r.vs.total}マス</b>。こえられる？</> : '相手も今日の7問に挑戦中。どちらが先へ進める？'}</p>
+              <button type="button" className="btn btn-main" onClick={() => void versus(r.left)} disabled={busy}>
+                {r.left === 0 ? '相手と順位をくらべる' : r.left < 7 ? `残りの${r.left}問で勝負する` : '今日の7問で勝負する'}
+              </button>
+              <p className="fine">勝負すると、相手と同じ組に入ります。7問を終えると、おたがいの今日の答えが見られます。</p>
+              {note && <p className="send-note" role="status">{note}</p>}
+              <a className="link" href={r.left > 0 ? '/?from=c' : '/'} onClick={() => track('Challenge Play', { left: r.left, vs: 'solo' })}>
+                {r.left === 0 ? '今日の結果を見る' : '組に入らず、ひとりで遊ぶ'}
+              </a>
+            </>
+          ) : (
+            <>
+              <a className="btn btn-main" href={r.left > 0 ? '/?from=c' : '/'} onClick={() => track('Challenge Play', { left: r.left })}>
+                {r.left === 0 ? '今日の結果を見る' : r.left < 7 ? `残りの${r.left}問も遊ぶ` : '今日の7問を遊ぶ'}
+              </a>
+              {r.left > 0 && <p className="fine">レアな答えほどコマが進む、毎日7問のすごろくクイズです</p>}
+            </>
+          )}
         </section>
       </main>
     )
