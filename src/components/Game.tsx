@@ -130,7 +130,7 @@ export function Game() {
     [today, busy, qi, text],
   )
 
-  // The clock stops while an answer is being judged.
+  // The clock stops while an answer is being checked.
   useEffect(() => {
     if (phase !== 'ask' || busy) return
     const id = setInterval(() => setLeft((s) => Math.max(0, s - 0.1)), 100)

@@ -17,7 +17,7 @@ export type Question = {
   text: string
   /** One grey line under the question that says what counts. */
   note: string
-  /** For the model that judges answers not on the list: what counts and what does not. */
+  /** For whoever judges answers not on the list: what counts and what does not. */
   rule: string
   /** True when `answers` holds every right answer, so nothing off the list can be right. */
   closed: boolean

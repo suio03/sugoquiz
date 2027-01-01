@@ -30,7 +30,7 @@ export const day1: Question[] = [
 
 Use the `id`, `subject`, `text` and `closed` given to you exactly. You may improve `note` (one short line, no
 trailing 。). Write `rule` in Japanese, 1–3 sentences: what counts, what does not, and the borderline cases,
-for a model that will judge answers that are not on your list.
+for whoever later judges answers that are not on your list.
 
 ## The answers
 

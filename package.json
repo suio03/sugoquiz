@@ -10,12 +10,11 @@
     "check:bank": "node --experimental-strip-types scripts/check-bank.ts",
     "deploy": "pnpm run db:migrate:remote && pnpm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "misses": "wrangler d1 execute sugoquiz --remote --command \"SELECT qid, raw, n FROM misses ORDER BY last_at DESC LIMIT 300\"",
+    "misses": "wrangler d1 execute sugoquiz --remote --command \"SELECT qid, raw, n FROM misses ORDER BY last_at DESC LIMIT 2000\"",
     "db:migrate:local": "wrangler d1 migrations apply sugoquiz --local",
     "db:migrate:remote": "wrangler d1 migrations apply sugoquiz --remote"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource/zen-maru-gothic": "^6.0.1",
     "@tanstack/react-router": "1.170.44",
     "@tanstack/react-start": "1.169.2",

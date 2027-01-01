@@ -3,13 +3,12 @@ import { QUESTIONS, SUBJECTS, PREFS, dayOf, diceOf, type AnswerRes, type Result,
 import { norm } from '../lib/norm'
 import { editionOf, findAnswer, questionsOf, shareOf } from './bank'
 import type { Question } from './bank/types'
-import { judge } from './judge'
 import { handleChallenge } from './challenge'
 import { handleGroup, mineOf } from './groups'
 import { me } from './me'
 import { report } from './report'
 
-export type E = Env & { OPENAI_API_KEY?: string; IP_SALT?: string }
+export type E = Env & { IP_SALT?: string }
 
 export const json = (data: unknown, init: ResponseInit = {}) =>
   new Response(JSON.stringify(data), { ...init, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...init.headers } })
@@ -71,7 +70,7 @@ async function today(request: Request, env: E) {
   return json(body, setCookie ? { headers: { 'set-cookie': setCookie } } : {})
 }
 
-/** What a typed text counts as: a listed answer, an answer judged before, or one the model judges now. */
+/** What a typed text counts as: a listed answer, an answer judged before, or one kept for review. */
 export async function resolve(request: Request, env: E, q: Question, text: string): Promise<{ display: string } | { why: 'wrong' | 'unknown' }> {
   const listed = findAnswer(q, text)
   if (listed) return { display: listed }
@@ -81,30 +80,14 @@ export async function resolve(request: Request, env: E, q: Question, text: strin
   const seen = await env.DB.prepare('SELECT verdict, display FROM judged WHERE qid = ? AND norm = ?').bind(q.id, key).first<{ verdict: string; display: string | null }>()
   if (seen) return seen.verdict === 'ok' && seen.display ? { display: seen.display } : { why: 'wrong' }
 
-  const hour = Math.floor(Date.now() / 3600000)
-  const cap = Number(env.JUDGE_DAILY_CAP) || 3000
-  const ip = await ipHash(request, env)
-  // Kept for the daily review by hand: no model, the model could not be asked, or it was not sure.
-  const keep = async (): Promise<{ why: 'unknown' }> => {
-    if (await allow(env.DB, `miss:${ip}:${hour}`, 60)) {
-      const now = Date.now()
-      await env.DB.prepare('INSERT INTO misses (qid, norm, raw, first_at, last_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(qid, norm) DO UPDATE SET n = n + 1, last_at = excluded.last_at')
-        .bind(q.id, key, text, now, now)
-        .run()
-    }
-    return { why: 'unknown' }
+  // Nobody has settled this one yet: kept for the review by hand (pnpm misses, then pnpm judge).
+  if (await allow(env.DB, `miss:${await ipHash(request, env)}:${Math.floor(Date.now() / 3600000)}`, 60)) {
+    const now = Date.now()
+    await env.DB.prepare('INSERT INTO misses (qid, norm, raw, first_at, last_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(qid, norm) DO UPDATE SET n = n + 1, last_at = excluded.last_at')
+      .bind(q.id, key, text, now, now)
+      .run()
   }
-  if (!env.OPENAI_API_KEY) return keep()
-  if (!(await allow(env.DB, `judge:${ip}:${hour}`, 20))) return keep()
-  if (!(await allow(env.DB, `judge-day:${Math.floor(hour / 24)}`, cap))) return keep()
-  const v = await judge(env.OPENAI_API_KEY, env.JUDGE_MODEL, q, text)
-  if (!v || v.verdict === 'unsure') return keep()
-  // An accepted answer may be a listed one in another spelling, or a new one.
-  const display = v.display ? (findAnswer(q, v.display) ?? v.display) : null
-  await env.DB.prepare('INSERT OR IGNORE INTO judged (qid, norm, verdict, display, raw, model, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    .bind(q.id, key, v.verdict, display, text, env.JUDGE_MODEL, Date.now())
-    .run()
-  return v.verdict === 'ok' && display ? { display } : { why: 'wrong' }
+  return { why: 'unknown' }
 }
 
 async function answer(request: Request, env: E) {
